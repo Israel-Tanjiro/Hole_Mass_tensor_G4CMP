@@ -10,6 +10,8 @@
 // 20261202  I. Hernandez -- New process (piece 4 of the polaron chain).
 // 20261202  I. Hernandez -- Polaron mass from lattice 'polaronMass_e'.
 // 20261202  I. Hernandez -- 1e-6 relative tolerance on electron threshold.
+// 20261202  I. Hernandez -- Declare all secondaries before adding them
+//		(Geant4 10.7 has a fixed-size secondary buffer).
 
 #include "G4CMPBareToPolaron.hh"
 #include "G4CMPConfigManager.hh"
@@ -28,6 +30,7 @@
 #include "G4Track.hh"
 #include "G4VParticleChange.hh"
 #include <cfloat>
+#include <vector>
 #include <cmath>
 
 
@@ -153,6 +156,7 @@ void G4CMPBareToPolaron::ConvertElectron(const G4Track& aTrack) {
 	   << G4endl;
   }
 
+  aParticleChange.SetNumberOfSecondaries(1);
   AddPolaron(aTrack, pd, p.unit(), Epol, mpc2);
   if (dE > 0.) aParticleChange.ProposeNonIonizingEnergyDeposit(dE);
 }
@@ -180,24 +184,26 @@ void G4CMPBareToPolaron::ConvertHole(const G4Track& aTrack) {
 	   << G4endl;
   }
 
-  if (Erel > 0.) {
-    if (G4CMPConfigManager::HoleEnergyToPhonons()) {
-      *(G4CMPProcessUtils*)partitioner = *(G4CMPProcessUtils*)this;
-      partitioner->SetVerboseLevel(verboseLevel);
-      partitioner->UseVolume(aTrack.GetVolume());
+  // Phonons first into a local list, so the buffer can be sized for
+  // phonons + polaron (Geant4 10.7 drops secondaries beyond the size set)
+  std::vector<G4Track*> phonons;
+  if (Erel > 0. && G4CMPConfigManager::HoleEnergyToPhonons()) {
+    *(G4CMPProcessUtils*)partitioner = *(G4CMPProcessUtils*)this;
+    partitioner->SetVerboseLevel(verboseLevel);
+    partitioner->UseVolume(aTrack.GetVolume());
 
-      partitioner->ComputePhononSampling(Erel);
-      partitioner->DoPartition(0., Erel);
-      partitioner->GetSecondaries(&aParticleChange);
-
-      if (aParticleChange.GetNumberOfSecondaries() == 0)
-	aParticleChange.ProposeNonIonizingEnergyDeposit(Erel);
-    } else {
-      aParticleChange.ProposeNonIonizingEnergyDeposit(Erel);
-    }
+    partitioner->ComputePhononSampling(Erel);
+    partitioner->DoPartition(0., Erel);
+    partitioner->GetSecondaries(phonons, aParticleChange.GetWeight());
   }
 
-  // Added after the phonons: GetSecondaries() resets the secondary list
+  if (Erel > 0. && phonons.empty())
+    aParticleChange.ProposeNonIonizingEnergyDeposit(Erel);
+
+  aParticleChange.SetNumberOfSecondaries(phonons.size()+1);
+  aParticleChange.SetSecondaryWeightByProcess(true);	// Weights set below
+  for (G4Track* ph: phonons) aParticleChange.AddSecondary(ph);
+
   AddPolaron(aTrack, G4CMPDriftHolePolaron::Definition(),
 	     aTrack.GetMomentumDirection(), 0.);
 }

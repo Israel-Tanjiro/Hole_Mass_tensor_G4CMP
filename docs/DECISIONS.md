@@ -58,6 +58,7 @@ One line per decision: date - decision - reason. Newest at the bottom.
 
 - 2026-12-02 - Mac target is Geant4 10.7.4 (~/Desktop/geant4Ins); cloud reference stays 11.3.2 - the Geant 11 tutorial install links '-framework AGL', which current macOS SDKs no longer ship (libG4cmp fails to link). Under zsh, geant4.sh and g4cmp_env.sh must be sourced from their own directory.
 - 2026-12-02 - No 'meV' unit strings anywhere Geant4 parses units (config.txt, Dump(), macros) - Geant4 10.7 has no meV in G4UnitsTable (11 does); loMode energies are written in eV. In code, meV stays 1.e-3*eV (CLHEP has no meV symbol).
+- 2026-12-02 - Every process sets SetNumberOfSecondaries() to the full count before AddSecondary() - Geant4 10.7 deletes secondaries beyond the declared size (TRACK101); 11 grows the buffer, so cloud tests on 11 cannot catch this.
 
 ## Open
 - D term of the hole k.p Hamiltonian: Ch. 4 vs App. A inconsistency (thesis question; code uses D = 0, see above).
