@@ -158,6 +158,7 @@ set(library_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/G4CMPLOPhononRate.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/src/G4CMPBareToPolaron.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/src/G4CMPHolePolaronRest.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/G4CMPTrappedChargeRegistry.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/src/G4CMPLOPhononEmission.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/src/G4CMPDriftTrapIonization.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/src/G4CMPDriftRecombinationProcess.cc
@@ -273,6 +274,7 @@ set(library_HEADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/include/G4CMPLOPhononRate.hh
     ${CMAKE_CURRENT_SOURCE_DIR}/include/G4CMPBareToPolaron.hh
     ${CMAKE_CURRENT_SOURCE_DIR}/include/G4CMPHolePolaronRest.hh
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/G4CMPTrappedChargeRegistry.hh
     ${CMAKE_CURRENT_SOURCE_DIR}/include/G4CMPLOPhononEmission.hh
     ${CMAKE_CURRENT_SOURCE_DIR}/include/G4CMPDriftTrapIonization.hh
     ${CMAKE_CURRENT_SOURCE_DIR}/include/G4CMPDriftRecombinationProcess.hh

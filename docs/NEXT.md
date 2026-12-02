@@ -21,5 +21,5 @@ If a physics choice comes up that this file and DECISIONS.md do not settle: reco
 
 ### Unblocked (2026-12-02 decisions), not yet scheduled
 - Piece 5b: DONE 2026-12-02 (LA only; TA open in DECISIONS.md). Impurity scattering for the sub-sonic stage is a later piece.
-- Trapped-hole registry (from G4CMPHolePolaronRest) for Coulomb field, recombination at r_cap = a* (config) and Shockley-Ramo.
+- Trapped-charge registry: DONE 2026-12-02. Next: Coulomb field on e-polarons from the registry (R_cut decision recorded), then recombination at r_cap = a*, then Shockley-Ramo.
 - Cloud: build Geant4 10.7.4 and run every test on both 10.7.4 and 11.3.2 (10.7 has a fixed secondary buffer and no 'meV' unit).

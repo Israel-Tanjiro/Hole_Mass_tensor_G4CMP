@@ -9,13 +9,14 @@
 # 20250428  G4CMP-465 -- Add testSolidUtils for validating transforms in class.
 # 20261201  I. Hernandez -- Add testHoleMassTensor, testPolaronPlumbing,
 #		testLOPhononRate, testBareToPolaron, testLOPhononEmission
-# 20261202  I. Hernandez -- Add testPolaronLuke
+# 20261202  I. Hernandez -- Add testPolaronLuke, testTrappedChargeRegistry
 
 TESTS := electron_Epv latticeVecs luke_dist testBlockData testCrystalGroup \
 	g4cmpEFieldTest testChargeCloud testPartition testNRyield \
 	testHVtransform testFanoFactor testTemperature testSolidUtils \
 	testHoleMassTensor testPolaronPlumbing testLOPhononRate \
-	testBareToPolaron testLOPhononEmission testPolaronLuke
+	testBareToPolaron testLOPhononEmission testPolaronLuke \
+	testTrappedChargeRegistry
 
 .PHONY : $(TESTS)
 
@@ -41,6 +42,7 @@ help :			# First target, in case user just types "make"
 	@echo "testBareToPolaron : Full run of bare -> polaron conversion in sapphire"
 	@echo "testLOPhononEmission : Full run of the LO emission cascade in sapphire"
 	@echo "testPolaronLuke  : Full run of e-polaron Luke emission in sapphire"
+	@echo "testTrappedChargeRegistry : Trapped-charge registry, unit and full run"
 	@echo
 	@echo Please specify which one to build as your make target, or \"all\"
 

@@ -7,8 +7,10 @@
 /// \brief At-rest process for self-trapped hole polarons (see header).
 //
 // 20261202  I. Hernandez -- New process (piece 4 of the polaron chain).
+// 20261202  I. Hernandez -- Register the self-trapped hole in G4CMPTrappedChargeRegistry.
 
 #include "G4CMPHolePolaronRest.hh"
+#include "G4CMPTrappedChargeRegistry.hh"
 #include "G4CMPProcessSubType.hh"
 #include "G4CMPUtils.hh"
 #include "G4Track.hh"
@@ -40,6 +42,7 @@ G4double G4CMPHolePolaronRest::GetMeanLifeTime(const G4Track&,
 G4VParticleChange* G4CMPHolePolaronRest::AtRestDoIt(const G4Track& aTrack,
 						    const G4Step&) {
   aParticleChange.Initialize(aTrack);
+  G4CMPTrappedChargeRegistry::Instance()->Add(aTrack);	// Trap position, +e
   aParticleChange.ProposeTrackStatus(fStopAndKill);
   return &aParticleChange;
 }

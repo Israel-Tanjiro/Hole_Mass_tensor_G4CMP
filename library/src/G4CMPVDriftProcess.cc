@@ -25,6 +25,8 @@
 // 20261202  I. Hernandez -- Polarons: kinetic energy from momentum in the cancellation-free
 //		form p^2/(sqrt(p^2+m^2)+m) (1e-7 relative error at 100 ueV
 //		otherwise); holes left as upstream.
+// 20261202  I. Hernandez -- Minimum step (G4CMP_MIN_STEP) uses l0_ep for
+//		e-polarons (was the hole l0).
 
 #include "G4CMPVDriftProcess.hh"
 #include "G4CMPConfigManager.hh"
@@ -80,6 +82,7 @@ G4CMPVDriftProcess::PostStepGetPhysicalInteractionLength(
 
   G4double minLength = G4CMPConfigManager::GetMinStepScale();
   minLength *= (IsElectron() ? theLattice->GetElectronScatter()
+		: IsElectronPolaron() ? theLattice->GetElectronPolaronScatter()
 		: theLattice->GetHoleScatter());
 
   if (verboseLevel > 1) {

@@ -9,8 +9,11 @@
 // 20200504  G4CMP-195:  Reduce length of charge-trapping parameter names;
 //		provide static function for MFP access; remove unnecessary
 //		#includes.
+// 20261202  I. Hernandez -- Register trapped carriers in G4CMPTrappedChargeRegistry
+//		(no random numbers; results unchanged).
 
 #include "G4CMPDriftTrappingProcess.hh"
+#include "G4CMPTrappedChargeRegistry.hh"
 #include "G4CMPConfigManager.hh"
 #include "G4CMPEnergyPartition.hh"
 #include "G4CMPUtils.hh"
@@ -59,6 +62,7 @@ G4CMPDriftTrappingProcess::PostStepDoIt(const G4Track& aTrack,
   }
 
   // NOTE: If trap depth allows for energy release, use partitioner here
+  G4CMPTrappedChargeRegistry::Instance()->Add(aTrack);	// Signed charge
   aParticleChange.ProposeTrackStatus(fStopAndKill);
 
   ClearNumberOfInteractionLengthLeft();		// All processes should do this!

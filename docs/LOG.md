@@ -102,5 +102,12 @@ One entry per working session or overnight run: date, who, what changed, tests, 
 - tests/testPolaronLuke (new): l0_ep vs formula and ratio; 80 ueV polaron ballistic, no Luke, energy constant; 2 meV polaron: mean distance to first emission 6.26 +- 0.31 um vs lambda = v/Gamma = 6.23 um (400 events), energy conserved per emission (8e-17), no emission below 107 ueV, deposits + phonons = E0; 1 V/m field: deposits + phonons = E0 + qE.dr to 2.7e-8 with q = -e. ~3 emissions per 2 meV polaron; energy at the surface 2-159 ueV (mean 74).
 - Regression (11.3.2): all six polaron tests 0 failures; testHVtransform 53 (baseline); phonon and charge examples bit-identical to g4cmp-V10-07-01.
 - Cloud Geant4 10.7.4 build started (GCC 13 needs -include cstdint for 10.7's CLHEP).- Mac (10.7.4): all six polaron tests 0 failures (Israel).
-- Decision: LA-only polaron emission. Upstream Luke created phonons with DOS-chosen polarization; e-polaron Luke phonons now LA (test 3e). New numbers (RNG sequence changed): first-emission distance 6.37 +- 0.31 um vs 6.23 um; field balance 1.1e-7. Ge/Si examples bit-identical.
+- Decision: LA-only polaron emission. Upstream Luke created phonons with DOS-chosen polarization; e-polaron Luke phonons now LA (test 3e). New numbers (RNG sequence changed): first-emission distance 6.37 +- 0.31 um vs 6.23 um; field balance 1.1e-7. Ge/Si examples bit-identical.- Mac (10.7.4) after the LA change: Israel to rerun.
+
+## 2026-12-02 (midday) - trapped-charge registry (Claude, Israel's decisions)
+- Decision recorded: Coulomb field from all trapped charges with sign, R_cut default 3 r_c(T) (81 um at 20 mK) with a 10 um floor, convergence test at 1, 3, 10 r_c and ~5 um; image charges later.
+- New G4CMPTrappedChargeRegistry (see DECISIONS.md); hooks in G4CMPHolePolaronRest and G4CMPDriftTrappingProcess.
+- Found: G4CMPVDriftProcess minimum-step guard (G4CMP_MIN_STEP, off by default) used the hole l0 for e-polarons (121 nm instead of 4.08 um); fixed.
+- tests/testTrappedChargeRegistry (new): FindNear = brute force in 1800 comparisons (2000 charges, radii 0.5 um - 2 mm, cells 1 um - 1 mm, volume filter); deactivation; cell-size rebuild; full run: one +e entry per hole event at the h-polaron rest point and time, empty at each event start; bare electrons with a 1 nm trapping length registered with -e at the trap point (10/10 events).
+- Regression (11.3.2): seven polaron tests 0 failures; testHVtransform 53; Ge/Si examples bit-identical.
 
