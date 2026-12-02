@@ -51,6 +51,7 @@
 // 20260606  G4CMP-578: Add macro command for primary phonon energy.
 // 20260903  G4CMP-517: Add macro command for recombination MFP scaling.
 // 20261202  I. Hernandez -- Add /g4cmp/holeEnergyToPhonons, loEnergyToPhonons.
+// 20261202  I. Hernandez -- Add coulombCutoff command.
 
 #include "G4UImessenger.hh"
 
@@ -91,6 +92,7 @@ private:
   G4UIcmdWithADoubleAndUnit* phonEprimCmd;
   G4UIcmdWithADoubleAndUnit* comboStepCmd;
   G4UIcmdWithADoubleAndUnit* trapEMFPCmd;
+  G4UIcmdWithADoubleAndUnit* coulombCutCmd;
   G4UIcmdWithADoubleAndUnit* trapHMFPCmd;
   G4UIcmdWithADoubleAndUnit* eDTrapIonMFPCmd;
   G4UIcmdWithADoubleAndUnit* eATrapIonMFPCmd;

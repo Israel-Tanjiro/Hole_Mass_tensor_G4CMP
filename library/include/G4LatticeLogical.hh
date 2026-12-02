@@ -53,6 +53,8 @@
 // 20261202  I. Hernandez -- Add hole self-trapping energy (holeSelfTrap).
 // 20261202  I. Hernandez -- Add electron polaron mass (polaronMass_e).
 // 20261202  I. Hernandez -- Add e-polaron scattering length l0_ep.
+// 20261202  I. Hernandez -- Add epsilon_perp/epsilon_par (uniaxial, c = lattice z) and
+//		captureRadius for the trapped-charge Coulomb field.
 
 #ifndef G4LatticeLogical_h
 #define G4LatticeLogical_h
@@ -161,6 +163,21 @@ public:
 
   void SetPermittivity(G4double val) { fPermittivity = val; }
   G4double GetPermittivity() const { return fPermittivity; }
+
+  // Uniaxial permittivity (perpendicular / parallel to lattice z = c);
+  // each falls back to the scalar epsilon when not set
+  void SetPermittivityPerp(G4double val) { fPermittivityPerp = val; }
+  void SetPermittivityPar(G4double val)  { fPermittivityPar = val; }
+  G4double GetPermittivityPerp() const {
+    return (fPermittivityPerp > 0.) ? fPermittivityPerp : fPermittivity;
+  }
+  G4double GetPermittivityPar() const {
+    return (fPermittivityPar > 0.) ? fPermittivityPar : fPermittivity;
+  }
+
+  // Polaron capture radius at a trapped charge (0 = unset)
+  void SetCaptureRadius(G4double r) { fCaptureRadius = r; }
+  G4double GetCaptureRadius() const { return fCaptureRadius; }
 
   const Elasticity& GetElasticity() const { return fElasticity; }
   G4double GetCijkl(G4int i, G4int j, G4int k, G4int l) const {
@@ -398,6 +415,9 @@ private:
   G4double fDensity;			    // Material density (natural units)
   G4double fNImpurity;			    // Neutral impurity number density
   G4double fPermittivity;		    // Material epsilon/epsilon0 
+  G4double fPermittivityPerp;		    // Perpendicular to c (0 = scalar)
+  G4double fPermittivityPar;		    // Parallel to c (0 = scalar)
+  G4double fCaptureRadius;		    // Polaron capture radius (0 = unset)
   Elasticity fElasticity;	    	    // Full 4D elasticity tensor
   ReducedElasticity fElReduced;		    // Reduced 2D elasticity tensor
   G4bool fHasElasticity;		    // Flag valid elasticity tensors

@@ -71,6 +71,7 @@
 // 20261202  I. Hernandez -- Add electron polaron mass (polaronMass_e).
 // 20261202  I. Hernandez -- Dump loMode in eV (no 'meV' unit in Geant4 10.7).
 // 20261202  I. Hernandez -- Add e-polaron scattering length l0_ep.
+// 20261202  I. Hernandez -- Add epsilon_perp/epsilon_par and captureRadius.
 
 #include "G4LatticeLogical.hh"
 #include "G4CMPPhononKinematics.hh"	// **** THIS BREAKS G4 PORTING ****
@@ -88,7 +89,8 @@
 
 G4LatticeLogical::G4LatticeLogical(const G4String& name)
   : verboseLevel(0), fName(name), fDensity(0.), fNImpurity(0.),
-    fPermittivity(1.), fElasticity{}, fElReduced{}, fHasElasticity(false),
+    fPermittivity(1.), fPermittivityPerp(0.), fPermittivityPar(0.),
+    fCaptureRadius(0.), fElasticity{}, fElReduced{}, fHasElasticity(false),
     fpPhononKin(0), fpPhononTable(0),
     fA(0), fB(0), fLDOS(0), fSTDOS(0), fFTDOS(0), fTTFrac(0), 
     fBeta(0), fGamma(0), fLambda(0), fMu(0), fDebye(0),
@@ -139,6 +141,9 @@ G4LatticeLogical& G4LatticeLogical::operator=(const G4LatticeLogical& rhs) {
   fDensity = rhs.fDensity;
   fNImpurity = rhs.fNImpurity;
   fPermittivity = rhs.fPermittivity;
+  fPermittivityPerp = rhs.fPermittivityPerp;
+  fPermittivityPar = rhs.fPermittivityPar;
+  fCaptureRadius = rhs.fCaptureRadius;
   fHasElasticity = rhs.fHasElasticity;
   fA = rhs.fA;
   fB = rhs.fB;
@@ -1260,7 +1265,11 @@ void G4LatticeLogical::Dump(std::ostream& os) const {
 
   os << "# Intervalley scattering parameters"
      << "\nalpha " << fAlpha*eV << " /eV"
-     << "\nepsilon " << fPermittivity
+     << "\nepsilon " << fPermittivity;
+  if (fPermittivityPerp > 0.) os << "\nepsilon_perp " << fPermittivityPerp;
+  if (fPermittivityPar > 0.) os << "\nepsilon_par " << fPermittivityPar;
+  if (fCaptureRadius > 0.) os << "\ncaptureRadius " << fCaptureRadius/nm << " nm";
+  os
      << "\nneutDens " << fNImpurity * cm3 << " /cm3"
      << "\nacDeform_e " << fAcDeform_e/eV << " eV"
      << "\nacDeform_h " << fAcDeform_h/eV << " eV"

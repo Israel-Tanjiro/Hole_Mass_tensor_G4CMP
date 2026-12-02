@@ -22,6 +22,10 @@
 // 20210901  Add local verbosity flag for reporting diagnostics, pass through
 //		to G4CMPLocalEMField.
 // 20211010  "stepperLength" is suppsed to be in units of time, not distance?
+// 20261202  I. Hernandez -- Wrap the user field in G4CMPCoulombField; enable the
+//		trapped-charge term for electron polarons only.  A field passed
+//		already wrapped (G4CMPLocalElectroMagField) gets no trapped-charge
+//		term.
 
 #include "G4CMPFieldManager.hh"
 #include "G4CMPConfigManager.hh"
@@ -29,6 +33,8 @@
 #include "G4CMPDriftHole.hh"
 #include "G4CMPEqEMField.hh"
 #include "G4CMPLocalElectroMagField.hh"
+#include "G4CMPCoulombField.hh"
+#include "G4CMPUtils.hh"
 #include "G4CMPDriftTrackInfo.hh"
 #include "G4CMPTrackUtils.hh"
 #include "G4ChordFinder.hh"
@@ -54,7 +60,7 @@
 
 G4CMPFieldManager::G4CMPFieldManager(G4ElectroMagneticField *detectorField,
 				     G4int vb)
-  : G4FieldManager(new G4CMPLocalElectroMagField(detectorField)),
+  : G4FieldManager(new G4CMPCoulombField(detectorField)),
     verboseLevel(vb==0?G4CMPConfigManager::GetVerboseLevel():vb),
     myDetectorField(0), stepperVars(8), stepperLength(1*um),
     latticeNulls(0), maxLatticeNulls(3) {
@@ -137,7 +143,8 @@ void G4CMPFieldManager::ConfigureForTrack(const G4Track* aTrack) {
       return;
     }
 
-    myDetectorField = new G4CMPLocalElectroMagField(baseField);
+    // Local-coordinate wrapper that can add the trapped-charge field
+    myDetectorField = new G4CMPCoulombField(baseField);
     myDetectorField->SetVerboseLevel(verboseLevel);
 
     ChangeDetectorField(myDetectorField);
@@ -162,6 +169,8 @@ void G4CMPFieldManager::ConfigureForTrack(const G4Track* aTrack) {
     }
 
     theEqMotion->SetNoValley();
+    G4CMPCoulombField* cf = dynamic_cast<G4CMPCoulombField*>(myDetectorField);
+    if (cf) cf->SetTrappedCharges(nullptr, nullptr, false);
     return;
   }
 
@@ -200,6 +209,11 @@ void G4CMPFieldManager::ConfigureForTrack(const G4Track* aTrack) {
     aTrack->GetDefinition() == G4CMPDriftHole::Definition();
 
   theEqMotion->SetG4CMPChargeCarrier(isG4CMPCarrier);
+
+  // Trapped-charge Coulomb field: electron polarons only
+  G4CMPCoulombField* cf = dynamic_cast<G4CMPCoulombField*>(myDetectorField);
+  if (cf) cf->SetTrappedCharges(lat, aTrack->GetVolume(),
+				G4CMP::IsElectronPolaron(aTrack));
 }
 
 void G4CMPFieldManager::SetChargeValleyForTrack(const G4LatticePhysical* lat,

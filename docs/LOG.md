@@ -111,3 +111,11 @@ One entry per working session or overnight run: date, who, what changed, tests, 
 - tests/testTrappedChargeRegistry (new): FindNear = brute force in 1800 comparisons (2000 charges, radii 0.5 um - 2 mm, cells 1 um - 1 mm, volume filter); deactivation; cell-size rebuild; full run: one +e entry per hole event at the h-polaron rest point and time, empty at each event start; bare electrons with a 1 nm trapping length registered with -e at the trap point (10/10 events).
 - Regression (11.3.2): seven polaron tests 0 failures; testHVtransform 53; Ge/Si examples bit-identical.
 
+## 2026-12-02 (afternoon) - Coulomb field on e-polarons (Claude, Israel's decisions)
+- Decision: transport in the trapped-charge field through G4CMP's field machinery (option a), per-track switch so only e-polarons feel it.
+- New G4CMPCoulombField; G4CMPFieldManager wraps the user field in it (constructor) and switches the term per track (ConfigureForTrack). Lattice: epsilon_perp, epsilon_par, captureRadius (Al2O3: 9.2725, 11.3486, 1.8 nm); config: coulombCutoff (auto 3 r_c(T), 10 um floor; 244.3 um at 20 mK).
+- Design fix during implementation: the cutoff is on rho = sqrt(eps r.eps^-1.r) (an equipotential), not |r|, so the truncated field is conservative.
+- Found: G4CMPFieldManager's constructor wraps the field itself, so the first version (wrapper only in ConfigureForTrack) never applied the trapped-charge term; caught by the sampled fly-by test (r_min = b exactly).
+- tests/testCoulombField (new): field along c and in-plane vs analytic to 2e-13 with a rotated solid; E = -grad V to 9e-9; cutoff equipotential and continuous; auto cutoff and floor; capture clamp; filters; disabled = wrapped field. Full run, 80 ueV e-polaron past a trapped charge in the basal plane (0.1 um steps): r_min 19.4473550 um vs Kepler 19.4473521 (+e) and 20.5499029 vs 20.5498956 (-e); KE + U constant to 9e-8 ueV (+e) and 1e-5 ueV (-e).
+- Cloud Geant4 10.7.4 build completed (GCC 13: -include cstdint for both Geant4 and G4CMP). All eight polaron tests 0 failures on 10.7.4 and 11.3.2; testHVtransform 53; Ge/Si examples bit-identical.
+

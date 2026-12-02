@@ -36,10 +36,14 @@ acDeform_h 19 eV	# PLACEHOLDER = electron value; holes self-trap at creation,
 # Hole band at Gamma, E = A kz^2 + B kperp^2 (D = 0, no trigonal warping):
 # light mass along c, heavy in the basal plane
 hmass_tensor 6.3 6.3 0.36	# m_perp m_perp m_par(c), per m(electron)
-# Static permittivity at ~4 K: eps_perp 9.2725, eps_par 11.3486
-# (Krupka et al. 1999, whispering-gallery modes; citation to confirm).
+# Static permittivity at 4.2 K: Krupka et al., IEEE Trans. MTT 47, 752
+# (1999), doi:10.1109/22.769347 (table values to check in the paper).
 # Scalar = sqrt(eps_perp*eps_par), the in-plane effective value
 epsilon 10.26
+epsilon_perp 9.2725	# Perpendicular to c (lattice x, y)
+epsilon_par 11.3486	# Parallel to c (lattice z)
+# e-polaron capture radius at a trapped charge: a* = eps a0 m0/m* = 1.8 nm
+captureRadius 1.8 nm
 # Electron (large) polaron mass: 0.25 (1 + alpha_eff/6) = 0.300 m0, Heinz et
 # al., PRL 90, 247401.  Systematic range 0.29-0.32: edit this value.
 polaronMass_e 0.300	# per m(electron)

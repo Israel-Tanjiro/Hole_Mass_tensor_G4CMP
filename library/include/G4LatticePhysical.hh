@@ -41,6 +41,7 @@
 // 20261201  I. Hernandez -- Add LO mode accessors.
 //              from logical lattice and making them physical lattice members
 // 20261202  I. Hernandez -- Forward GetElectronPolaronScatter().
+// 20261202  I. Hernandez -- Forward epsilon_perp/par, captureRadius.
 
 #ifndef G4LatticePhysical_h
 #define G4LatticePhysical_h 1
@@ -153,6 +154,9 @@ public:
   G4double GetDensity() const { return fLattice->GetDensity(); }
   G4double GetImpurities() const { return fLattice->GetImpurities(); }
   G4double GetPermittivity() const { return fLattice->GetPermittivity(); }
+  G4double GetPermittivityPerp() const { return fLattice->GetPermittivityPerp(); }
+  G4double GetPermittivityPar() const { return fLattice->GetPermittivityPar(); }
+  G4double GetCaptureRadius() const { return fLattice->GetCaptureRadius(); }
 
   // Call through to get crystal basis vectors
   const G4ThreeVector& GetBasis(G4int i) const { return fLattice->GetBasis(i); }
