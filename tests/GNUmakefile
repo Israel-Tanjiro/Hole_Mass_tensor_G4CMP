@@ -10,14 +10,14 @@
 # 20261201  I. Hernandez -- Add testHoleMassTensor, testPolaronPlumbing,
 #		testLOPhononRate, testBareToPolaron, testLOPhononEmission
 # 20261202  I. Hernandez -- Add testPolaronLuke, testTrappedChargeRegistry,
-#		testCoulombField
+#		testCoulombField, testPolaronRecombination
 
 TESTS := electron_Epv latticeVecs luke_dist testBlockData testCrystalGroup \
 	g4cmpEFieldTest testChargeCloud testPartition testNRyield \
 	testHVtransform testFanoFactor testTemperature testSolidUtils \
 	testHoleMassTensor testPolaronPlumbing testLOPhononRate \
 	testBareToPolaron testLOPhononEmission testPolaronLuke \
-	testTrappedChargeRegistry testCoulombField
+	testTrappedChargeRegistry testCoulombField testPolaronRecombination
 
 .PHONY : $(TESTS)
 
@@ -45,6 +45,7 @@ help :			# First target, in case user just types "make"
 	@echo "testPolaronLuke  : Full run of e-polaron Luke emission in sapphire"
 	@echo "testTrappedChargeRegistry : Trapped-charge registry, unit and full run"
 	@echo "testCoulombField : Trapped-charge Coulomb field on e-polarons"
+	@echo "testPolaronRecombination : e-polaron capture by trapped holes, bound pairs"
 	@echo
 	@echo Please specify which one to build as your make target, or \"all\"
 

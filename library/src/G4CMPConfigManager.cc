@@ -58,6 +58,7 @@
 // 20261202  I. Hernandez -- Add holeEnergyToPhonons ($G4CMP_HOLE_TO_PHONONS).
 // 20261202  I. Hernandez -- Add loEnergyToPhonons ($G4CMP_LO_TO_PHONONS).
 // 20261202  I. Hernandez -- Add coulombCutoff ($G4CMP_COULOMB_CUTOFF in um).
+// 20261202  I. Hernandez -- Add polaronMaxTime ($G4CMP_POLARON_MAX_TIME in ns).
 
 #include "G4CMPConfigManager.hh"
 #include "G4CMPConfigMessenger.hh"
@@ -137,6 +138,7 @@ G4CMPConfigManager::G4CMPConfigManager()
     holeToPhonons(getenv("G4CMP_HOLE_TO_PHONONS")?atoi(getenv("G4CMP_HOLE_TO_PHONONS")):true),
     loToPhonons(getenv("G4CMP_LO_TO_PHONONS")?atoi(getenv("G4CMP_LO_TO_PHONONS")):true),
     coulombCutoff(getenv("G4CMP_COULOMB_CUTOFF")?strtod(getenv("G4CMP_COULOMB_CUTOFF"),0)*um:-1.),
+    polaronMaxTime(getenv("G4CMP_POLARON_MAX_TIME")?strtod(getenv("G4CMP_POLARON_MAX_TIME"),0)*ns:1.*ms),
     chargeCloud(getenv("G4CMP_CHARGE_CLOUD")?atoi(getenv("G4CMP_CHARGE_CLOUD")):0),
     recordMinE(getenv("G4CMP_RECORD_EMIN")?atoi(getenv("G4CMP_RECORD_EMIN")):true),
     nielPartition(0),
@@ -185,7 +187,7 @@ G4CMPConfigManager::G4CMPConfigManager(const G4CMPConfigManager& master)
     useKVsolver(master.useKVsolver),
     fanoEnabled(master.fanoEnabled), kaplanKeepPh(master.kaplanKeepPh),
     holeToPhonons(master.holeToPhonons), loToPhonons(master.loToPhonons),
-    coulombCutoff(master.coulombCutoff),
+    coulombCutoff(master.coulombCutoff), polaronMaxTime(master.polaronMaxTime),
     chargeCloud(master.chargeCloud), 
     recordMinE(master.recordMinE), nielPartition(master.nielPartition),
     Empklow(master.Empklow), Empkhigh(master.Empkhigh),
@@ -287,6 +289,7 @@ void G4CMPConfigManager::printConfig(std::ostream& os) const {
      << "\n/g4cmp/holeEnergyToPhonons " << holeToPhonons << "\t\t\t# G4CMP_HOLE_TO_PHONONS"
      << "\n/g4cmp/loEnergyToPhonons " << loToPhonons << "\t\t\t# G4CMP_LO_TO_PHONONS"
      << "\n/g4cmp/coulombCutoff " << coulombCutoff/um << " um\t\t\t# G4CMP_COULOMB_CUTOFF (<=0: auto)"
+     << "\n/g4cmp/polaronMaxTime " << polaronMaxTime/ns << " ns\t\t\t# G4CMP_POLARON_MAX_TIME"
      << "\n/g4cmp/createChargeCloud " << chargeCloud << "\t\t\t# G4CMP_CHARGE_CLOUD"
      << "\n/g4cmp/recordMinETracks " << recordMinE << "\t\t\t# G4CMP_RECORD_EMIN"
      << "\n/g4cmp/NIELPartition "

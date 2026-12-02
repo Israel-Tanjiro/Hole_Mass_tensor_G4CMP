@@ -15,7 +15,8 @@
 //      inside; rho = sqrt(eps r.eps^-1.r).
 //  A4. Automatic cutoff: 3 r_c = 3 e^2/(4 pi eps0 eps kT) at 20 mK
 //      (~244 um); 10 um floor at 10 K; /g4cmp/coulombCutoff overrides.
-//  A5. Inside the capture radius the field equals its value at rho = r_cap.
+//  A5. Between r_cap/2 and r_cap the field is the true 1/rho^2 field;
+//      below r_cap/2 it equals its value at rho = r_cap/2 (safety).
 //  A6. Volume and active filters; disabled field = wrapped field exactly.
 //
 // B. Full run.  10 mm sapphire cube (unrotated, c = global z), zero applied
@@ -230,9 +231,14 @@ void fieldTests() {
   const G4double rcap = 1.8*nm;
   const G4double rho2r = 1./std::sqrt(EpsBar/EpsPerp);	// in-plane |r| per rho
   G4ThreeVector Ecap = field.GetTrappedChargeField(q0 + rcap*rho2r*aGlobal);
-  G4ThreeVector Ein = field.GetTrappedChargeField(q0 + 0.3*rcap*rho2r*aGlobal);
-  check("A5: field held at rho = r_cap inside", (Ein-Ecap).mag()/Ecap.mag(),
-	0., 1e-12);
+  G4ThreeVector E08 = field.GetTrappedChargeField(q0 + 0.8*rcap*rho2r*aGlobal);
+  G4ThreeVector Ehalf = field.GetTrappedChargeField(q0 + 0.5*rcap*rho2r*aGlobal);
+  G4ThreeVector Ein = field.GetTrappedChargeField(q0 + 0.2*rcap*rho2r*aGlobal);
+  // Positions ~3 mm from the origin differenced at nm scale: ~2e-10
+  check("A5: true field at 0.8 r_cap (1/rho^2)", E08.mag()/Ecap.mag(),
+	1./(0.8*0.8), 1e-8);
+  check("A5: field held below r_cap/2", (Ein-Ehalf).mag()/Ehalf.mag(),
+	0., 1e-8);
 
   // A6: filters and disabled field
   reg->Add(q0 + 3.*um*aGlobal, eplus, 0., vB);		// Other volume

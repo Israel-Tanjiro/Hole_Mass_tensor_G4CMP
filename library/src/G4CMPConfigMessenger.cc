@@ -48,7 +48,7 @@
 // 20260606  G4CMP-578: Add macro command for pprimary phonon energy.
 // 20260903  G4CMP-517: Add macro command for recombination MFP scaling.
 // 20261202  I. Hernandez -- Add /g4cmp/holeEnergyToPhonons, loEnergyToPhonons.
-// 20261202  I. Hernandez -- Add /g4cmp/coulombCutoff.
+// 20261202  I. Hernandez -- Add /g4cmp/coulombCutoff, /g4cmp/polaronMaxTime.
 
 #include "G4CMPConfigMessenger.hh"
 #include "G4CMPConfigManager.hh"
@@ -69,7 +69,7 @@ G4CMPConfigMessenger::G4CMPConfigMessenger(G4CMPConfigManager* mgr)
     pBounceCmd(0), qpBounceCmd(0), maxStepsCmd(0), maxLukeCmd(0),
     pSurfStepLimitCmd(0), safetyNSweep2DCmd(0), clearCmd(0), minEPhononCmd(0),
     minEChargeCmd(0), sampleECmd(0), phonEprimCmd(0), comboStepCmd(0),
-    trapEMFPCmd(0), coulombCutCmd(0), trapHMFPCmd(0), eDTrapIonMFPCmd(0), eATrapIonMFPCmd(0),
+    trapEMFPCmd(0), coulombCutCmd(0), polMaxTimeCmd(0), trapHMFPCmd(0), eDTrapIonMFPCmd(0), eATrapIonMFPCmd(0),
     hDTrapIonMFPCmd(0), hATrapIonMFPCmd(0),
     tempCmd(0), pSurfStepSizeCmd(0), recombScaleCmd(0), minstepCmd(0),
     makePhononCmd(0), makeChargeCmd(0), lukePhononCmd(0), dirCmd(0),
@@ -250,6 +250,10 @@ G4CMPConfigMessenger::G4CMPConfigMessenger(G4CMPConfigManager* mgr)
        "Range of the trapped-charge Coulomb field on e-polarons (<=0: 3 r_c(T), at least 10 um)");
   coulombCutCmd->SetUnitCategory("Length");
 
+  polMaxTimeCmd = CreateCommand<G4UIcmdWithADoubleAndUnit>("polaronMaxTime",
+       "e-polaron age limit; older polarons are recorded as bound pairs (trapped -e)");
+  polMaxTimeCmd->SetUnitCategory("Time");
+
   // Commands for Emp Lindhard model
   EmpEDepKCmd = CreateCommand<G4UIcmdWithABool>("/g4cmp/NIELPartition/Empirical/EDepK",
       "Enable or disable energy-dependent k parameter for Emp Lindhard model.");
@@ -309,6 +313,7 @@ G4CMPConfigMessenger::~G4CMPConfigMessenger() {
   delete holeToPhononCmd; holeToPhononCmd=0;
   delete loToPhononCmd; loToPhononCmd=0;
   delete coulombCutCmd; coulombCutCmd=0;
+  delete polMaxTimeCmd; polMaxTimeCmd=0;
   delete ehCloudCmd; ehCloudCmd=0;
   delete lukeFileCmd; lukeFileCmd=0;
   delete ivRateModelCmd; ivRateModelCmd=0;
@@ -400,6 +405,8 @@ void G4CMPConfigMessenger::SetNewValue(G4UIcommand* cmd, G4String value) {
   if (cmd == loToPhononCmd) theManager->LOEnergyToPhonons(StoB(value));
   if (cmd == coulombCutCmd)
     theManager->SetCoulombCutoff(coulombCutCmd->GetNewDoubleValue(value));
+  if (cmd == polMaxTimeCmd)
+    theManager->SetPolaronMaxTime(polMaxTimeCmd->GetNewDoubleValue(value));
   if (cmd == ivRateModelCmd) theManager->SetIVRateModel(value);
   if (cmd == nielPartitionCmd) theManager->SetNIELPartition(value);
   if (cmd == ehCloudCmd) theManager->CreateChargeCloud(StoB(value));

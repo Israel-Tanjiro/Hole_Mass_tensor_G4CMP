@@ -57,6 +57,7 @@
 // 20261202  I. Hernandez -- Add holeEnergyToPhonons switch for hole self-trapping.
 // 20261202  I. Hernandez -- Add loEnergyToPhonons switch for LO emission.
 // 20261202  I. Hernandez -- Add coulombCutoff (trapped-charge field range; <=0 = auto).
+// 20261202  I. Hernandez -- Add polaronMaxTime (bound-pair time limit).
 
 #include "globals.hh"
 #include <iosfwd>
@@ -95,6 +96,7 @@ public:
   static G4bool HoleEnergyToPhonons()    { return Instance()->holeToPhonons; }
   static G4bool LOEnergyToPhonons()      { return Instance()->loToPhonons; }
   static G4double GetCoulombCutoff()     { return Instance()->coulombCutoff; }
+  static G4double GetPolaronMaxTime()    { return Instance()->polaronMaxTime; }
   static G4bool CreateChargeCloud()      { return Instance()->chargeCloud; }
   static G4bool RecordMinETracks()       { return Instance()->recordMinE; }
   static G4double GetSurfaceClearance()  { return Instance()->clearance; }
@@ -157,6 +159,7 @@ public:
   static void HoleEnergyToPhonons(G4bool value) { Instance()->holeToPhonons = value; }
   static void LOEnergyToPhonons(G4bool value) { Instance()->loToPhonons = value; }
   static void SetCoulombCutoff(G4double value) { Instance()->coulombCutoff = value; }
+  static void SetPolaronMaxTime(G4double value) { Instance()->polaronMaxTime = value; }
   static void SetIVRateModel(G4String value) { Instance()->IVRateModel = value; }
   static void CreateChargeCloud(G4bool value) { Instance()->chargeCloud = value; }
   static void SetSafetyNSweep2D(G4int value) { Instance()->safetyNSweep2D = value; }
@@ -251,6 +254,7 @@ private:
   G4bool holeToPhonons;  // Self-trapped hole energy -> phonons, else local ($G4CMP_HOLE_TO_PHONONS)
   G4bool loToPhonons;    // Emitted LO energy -> acoustic phonons, else local ($G4CMP_LO_TO_PHONONS)
   G4double coulombCutoff; // Trapped-charge field range; <=0: 3 r_c(T), >= 10 um ($G4CMP_COULOMB_CUTOFF, um)
+  G4double polaronMaxTime; // e-polaron age limit -> bound pair ($G4CMP_POLARON_MAX_TIME, ns)
   G4bool chargeCloud;    // Produce e/h pairs around position ($G4CMP_CHARGE_CLOUD) 
   G4bool recordMinE;     // Store below-minimum track energy as NIEL when killed
   G4VNIELPartition* nielPartition; // Function class to compute non-ionizing ($G4CMP_NIEL_FUNCTION)

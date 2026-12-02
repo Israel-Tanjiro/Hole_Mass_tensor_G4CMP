@@ -21,5 +21,5 @@ If a physics choice comes up that this file and DECISIONS.md do not settle: reco
 
 ### Unblocked (2026-12-02 decisions), not yet scheduled
 - Piece 5b: DONE 2026-12-02 (LA only; TA open in DECISIONS.md). Impurity scattering for the sub-sonic stage is a later piece.
-- Trapped-charge registry: DONE 2026-12-02. Coulomb field on e-polarons: DONE 2026-12-02 (convergence test at R_cut = 1, 3, 10 r_c and ~5 um still to run). Next: recombination at r_cap = a* (needed before any bound-state run), then Shockley-Ramo.
+- Trapped-charge registry: DONE 2026-12-02. Coulomb field on e-polarons: DONE 2026-12-02 (convergence test at R_cut = 1, 3, 10 r_c and ~5 um still to run). Recombination: DONE 2026-12-02. Next: Shockley-Ramo readout; the R_cut convergence test (1, 3, 10 r_c, ~5 um) can run now.
 - Cloud: Geant4 10.7.4 built (/home/claude/g4-107/install, build-107); run every test on both 10.7.4 and 11.3.2.

@@ -78,6 +78,17 @@ G4double G4CMPCoulombField::SearchRadius() const {
   return rCut*std::sqrt(std::max(epsPerp, epsPar)/epsBar);
 }
 
+G4double
+G4CMPCoulombField::DistanceToCapture(const G4ThreeVector& rGlobal) const {
+  const G4double d = Rho(rGlobal) - rCap;
+  return (d > 0.) ? d*std::sqrt(std::min(epsPerp, epsPar)/epsBar) : 0.;
+}
+
+G4double G4CMPCoulombField::Rho(const G4ThreeVector& rGlobal) const {
+  if (!lattice) return rGlobal.mag();
+  return std::sqrt(epsBar*Metric(ToLattice(rGlobal)));
+}
+
 
 // Frame changes: global -> solid-local -> lattice, and back
 
@@ -108,7 +119,8 @@ G4ThreeVector G4CMPCoulombField::ChargeField(G4double q,
 
   const G4double rho = std::sqrt(epsBar*s2);
   if (rho >= rCut) return G4ThreeVector();		// Beyond cutoff
-  if (rho < rCap) { r *= rCap/rho; s2 = Metric(r); }	// Held at r_cap
+  const G4double rhoHold = 0.5*rCap;			// Safety only
+  if (rho < rhoHold) { r *= rhoHold/rho; s2 = Metric(r); }
 
   const G4ThreeVector u(r.x()/epsPerp, r.y()/epsPerp, r.z()/epsPar);
   const G4double coef = q / (4.*pi*epsilon0*sqrtDet*s2*std::sqrt(s2));
@@ -117,14 +129,14 @@ G4ThreeVector G4CMPCoulombField::ChargeField(G4double q,
 
 G4double G4CMPCoulombField::ChargePotential(G4double q,
 					    const G4ThreeVector& rGlobal) const {
-  // V(r) - V(rho = R_cut); constant (V at rho = r_cap) inside r_cap
+  // V(r) - V(rho = R_cut); constant (V at rho = r_cap/2) below r_cap/2
   const G4ThreeVector r = ToLattice(rGlobal);
   const G4double rho = std::sqrt(epsBar*Metric(r));
   if (rho >= rCut) return 0.;
 
   // Single-charge potential written in rho: q sqrt(epsBar)/(4pi eps0 sqrtDet rho)
   const G4double k = q*std::sqrt(epsBar) / (4.*pi*epsilon0*sqrtDet);
-  const G4double rhoEff = std::max(rho, rCap);
+  const G4double rhoEff = std::max(rho, 0.5*rCap);
   return k/rhoEff - (rCut < DBL_MAX ? k/rCut : 0.);
 }
 

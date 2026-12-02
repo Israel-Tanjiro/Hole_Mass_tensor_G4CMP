@@ -24,8 +24,11 @@
 /// rho = const are equipotentials of each charge:
 ///  - cutoff: charges with rho >= R_cut contribute nothing; the truncated
 ///    field is conservative, with potential V(r) - V(rho = R_cut);
-///  - capture radius (lattice captureRadius): for rho < r_cap the field is
-///    held at its value on the rho = r_cap surface, same direction.
+///  - capture radius (lattice captureRadius): the true field is used down
+///    to rho = r_cap/2, so a step that overshoots the capture surface still
+///    conserves energy; below r_cap/2 (not reached when
+///    G4CMPPolaronRecombination is active) the field is held at its value
+///    on the rho = r_cap/2 surface, as a safety against the singularity.
 ///
 /// R_cut: /g4cmp/coulombCutoff if > 0, else 3 r_c(T) with
 /// r_c = e^2/(4 pi eps0 eps kT) (scalar eps, crystal temperature), at
@@ -68,7 +71,15 @@ public:
   G4double GetTrappedChargePotential(const G4ThreeVector& gpos) const;
 
   G4double GetCutoff() const { return rCut; }
+  G4double GetCaptureRadius() const { return rCap; }
+  G4double SearchRadius() const;	// |r| bound for rho < R_cut
+  // Lower bound on the path length from separation r to the rho = r_cap
+  // surface: rho is a norm with Lipschitz constant sqrt(eps/eps_min)
+  G4double DistanceToCapture(const G4ThreeVector& rGlobal) const;
   static G4double ComputeCutoff(const G4LatticePhysical* lat);
+
+  // rho = sqrt(eps r.eps^-1.r) for a separation r (global frame)
+  G4double Rho(const G4ThreeVector& rGlobal) const;
 
 private:
   // Field (and potential) of one charge at separation r (global frame)
@@ -77,7 +88,6 @@ private:
   G4ThreeVector ToLattice(const G4ThreeVector& vGlobal) const;
   G4ThreeVector ToGlobal(const G4ThreeVector& vLattice) const;
   G4double Metric(const G4ThreeVector& rLat) const;	// r.eps^-1.r
-  G4double SearchRadius() const;	// |r| bound for rho < R_cut
 
   const G4LatticePhysical* lattice;
   const G4VPhysicalVolume* volume;
