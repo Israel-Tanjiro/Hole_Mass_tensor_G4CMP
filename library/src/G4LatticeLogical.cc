@@ -921,7 +921,7 @@ void G4LatticeLogical::SetHoleMass(G4double hmass) {
     G4ExceptionDescription msg;
     msg << "Lattice " << fName << " hole mass must be positive: "
 	<< hmass/mElectron << " m_e";
-    G4Exception("G4LatticeLogical::SetHoleMass", "Lattice010",
+    G4Exception("G4LatticeLogical::SetHoleMass", "Lattice020",
 		FatalException, msg);
     return;
   }
@@ -944,7 +944,7 @@ void G4LatticeLogical::SetHoleMassTensor(G4double mXX, G4double mYY,
     G4ExceptionDescription msg;
     msg << "Lattice " << fName << " hole mass tensor must be positive: "
 	<< mXX << " " << mYY << " " << mZZ;
-    G4Exception("G4LatticeLogical::SetHoleMassTensor", "Lattice010",
+    G4Exception("G4LatticeLogical::SetHoleMassTensor", "Lattice020",
 		FatalException, msg);
     return;
   }

@@ -21,13 +21,15 @@ One line per decision: date - decision - reason. Newest at the bottom.
 - 2026-12-01 - D = 0 in the code: G4CMP supports only a diagonal mass tensor, so trigonal warping of the hole band is neglected. The Ch. 4 vs App. A inconsistency in D stays a thesis question (Open).
 - 2026-12-01 - Scalar `epsilon 10.26` for sapphire = sqrt(eps_perp eps_par) with eps_perp = 9.2725, eps_par = 11.3486 at ~4 K. Point charge in a uniaxial crystal: phi(r) = q / [4 pi eps0 eps_perp sqrt(eps_par) sqrt((x^2+y^2)/eps_perp + z^2/eps_par)]; effective eps is sqrt(eps_perp eps_par) in the basal plane, eps_perp along c. Scalar is currently read only by G4CMPInterValleyRate (unused for sapphire), so it has no effect today. Onsager radius at 20 mK: 81.4 um (in-plane), 90.1 um (along c).
 - 2026-12-01 - New pair-attraction (Onsager) code uses new config keys `epsilon_perp 9.27` and `epsilon_par 11.35` with the exact anisotropic potential above (analytic, no cost). Shockley-Ramo weighting potentials need the anisotropic eps too, but in the field solver (COMSOL/FEniCS), not in G4CMP.
+- 2026-12-01 - Sapphire pairEnergy 27.0 eV and fanoFactor 0.382 confirmed correct (Israel).
+- 2026-12-01 - Sapphire charge section on polaron-v10-07 has only settled values (pairEnergy, fanoFactor, hmass_tensor 6.3 6.3 0.36, epsilon 10.26); bandgap and emass left out for now - either one flags a charge lattice (G4CMP-633 check), which then requires l0_e/l0_h or acDeform_e/h (fatal otherwise), and those are not set for sapphire yet.
 
 
 ## Open
 - Froehlich alpha: per-mode values sum to ~1.36; defense used ~1.2; a Ch. 4 paragraph says 3-5. Choose one and cite it.
 - D term of the hole k.p Hamiltonian: Ch. 4 vs App. A inconsistency (thesis question; code uses D = 0, see above).
 - Electron mass: config has 0.4/0.38/0.38 (anisotropic); check the source (Gamma minimum, near-isotropic).
-- pairEnergy 27 eV and Fano 0.382 for sapphire: confirm references.
 - Report upstream: electron MapPtoEkin cancellation at ueV energies; testHVtransform returns 53 "diffs" on the pristine tag.
 - Lattice line `rhombohedral 4.778 Ang 120 deg` (Al2O3 config, also upstream) is not a valid cell: three 120 deg angles give a+b+c = 0, coplanar basis, zero volume. Sapphire: hexagonal a = 4.759 Ang, c = 12.99 Ang, or rhombohedral a = 5.128 Ang, alpha = 55.28 deg. No effect on mass tensor or Cij; affects orienting the crystal by Miller indices in the geometry. Check how G4CMPCrystalGroup/G4LatticePhysical use the basis, then fix (also upstream).
 - Citation for eps_perp = 9.2725, eps_par = 11.3486 (~4 K): Krupka et al. 1999, either IEEE Trans. MTT 47, 752 (sapphire tensor 4.2-300 K, likely source) or Meas. Sci. Technol. 10, 387. Values seen quoted in arXiv:quant-ph/0607156; confirm from the original table.
+- Sapphire bandgap (V3 had 8.6 eV), electron mass, and acoustic deformation potentials acDeform_e/h (or l0_e/l0_h): needed before the lattice can carry charges.

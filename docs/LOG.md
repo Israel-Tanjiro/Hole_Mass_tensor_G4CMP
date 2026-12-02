@@ -30,3 +30,8 @@ One entry per working session or overnight run: date, who, what changed, tests, 
 - New open items: invalid `rhombohedral 4.778 Ang 120 deg` lattice line; Krupka citation (MTT 47, 752 vs MST 10, 387).
 - No code changes.
 
+## 2026-12-01 (late) - sapphire charge section (with Claude)
+- CrystalMaps/Al2O3/config.txt: added pairEnergy 27.0 eV, fanoFactor 0.382 (confirmed by Israel), hmass_tensor 6.3 6.3 0.36, epsilon 10.26, with comments on the frame (z = c) and what is still missing.
+- Fixed: SetHoleMass/SetHoleMassTensor used exception code Lattice010, already upstream's "no L0" code; now Lattice020.
+- Checks: Al2O3 loads with no exceptions; m_cond = 0.9692 m_e; Dump() vs pristine upstream differs only in pairEnergy, fanoFactor, hmass(_tensor), epsilon (phonon parameters identical). testHoleMassTensor 0 failures; phonon and charge example outputs still bit-identical to upstream.
+

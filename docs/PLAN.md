@@ -25,7 +25,8 @@ Hard-coded values: v = 1.1e4 m/s, E_loss = 59.7 meV, six-mode table, masses 0.3 
 - [x] `docs/` created; old notes archived in `docs/history/`
 - [x] `G4CMP_Electron_Sapphire` uncommitted work committed on branch `es-polaron-plumbing`
 - [x] Remove `build/` from git (on the new branch) - branch `polaron-v10-07` never tracked it; build/ in .gitignore
-- [ ] Sapphire `config.txt` charge section (on polaron-v10-07): `hmass_tensor 6.3 6.3 0.36` (light along c), `epsilon 10.26` (scalar, Krupka ~4 K), no intervalley values; bandgap/pairEnergy/Fano/emass after their references are confirmed
+- [x] Sapphire `config.txt` charge section (on polaron-v10-07): `pairEnergy 27.0 eV`, `fanoFactor 0.382`, `hmass_tensor 6.3 6.3 0.36` (light along c), `epsilon 10.26`, no intervalley values
+- [ ] Add bandgap, emass, acDeform_e/h (or l0_e/l0_h) once referenced; all needed together (G4CMP-633 check)
 - [ ] Lattice line: replace invalid `rhombohedral 4.778 Ang 120 deg` with a valid sapphire cell (see DECISIONS Open)
 
 **Step 1 - one clean branch on the latest G4CMP (V10-07-01 or develop)**, ported in pieces, each built and tested:

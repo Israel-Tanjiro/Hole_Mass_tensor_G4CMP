@@ -20,4 +20,16 @@ FTDOS 0.351
 Debye 8.41 THz 
 vsound 11200.0 m/s	# Longitudinal sound speed DOI:https://doi.org/10.1103/PhysRevB.29.2190
 vtrans 6040.0 m/s	# Transverse sound speed DOI:https://doi.org/10.1103/PhysRevB.29.2190
-
+# Charge carrier parameters (polaron-v10-07)
+# z is the c-axis: same frame as the stiffness constants (C33 axial, C14 != 0)
+pairEnergy 27.0 eV	# Mean energy per e-h pair
+fanoFactor 0.382
+# Hole band at Gamma, E = A kz^2 + B kperp^2 (D = 0, no trigonal warping):
+# light mass along c, heavy in the basal plane
+hmass_tensor 6.3 6.3 0.36	# m_perp m_perp m_par(c), per m(electron)
+# Static permittivity at ~4 K: eps_perp 9.2725, eps_par 11.3486
+# (Krupka et al. 1999, whispering-gallery modes; citation to confirm).
+# Scalar = sqrt(eps_perp*eps_par), the in-plane effective value
+epsilon 10.26
+# Not yet set: bandgap, emass, acDeform_e/h (or l0_e/l0_h).  Setting bandgap
+# or emass makes this a charge lattice, which requires the scattering lengths.
