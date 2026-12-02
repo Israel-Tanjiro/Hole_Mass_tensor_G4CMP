@@ -26,7 +26,7 @@ Hard-coded values: v = 1.1e4 m/s, E_loss = 59.7 meV, six-mode table, masses 0.3 
 - [x] `G4CMP_Electron_Sapphire` uncommitted work committed on branch `es-polaron-plumbing`
 - [x] Remove `build/` from git (on the new branch) - branch `polaron-v10-07` never tracked it; build/ in .gitignore
 - [x] Sapphire `config.txt` charge section (on polaron-v10-07): `pairEnergy 27.0 eV`, `fanoFactor 0.382`, `hmass_tensor 6.3 6.3 0.36` (light along c), `epsilon 10.26`, no intervalley values
-- [ ] Add bandgap, emass, acDeform_e/h (or l0_e/l0_h) once referenced; all needed together (G4CMP-633 check)
+- [x] Add bandgap 9.1 eV, emass 0.25, acDeform_e 19 eV, acDeform_h 19 eV (placeholder) - Al2O3 is now a charge lattice (2026-12-01)
 - [ ] Lattice line: replace invalid `rhombohedral 4.778 Ang 120 deg` with a valid sapphire cell (see DECISIONS Open)
 
 **Step 1 - one clean branch on the latest G4CMP (V10-07-01 or develop)**, ported in pieces, each built and tested:
@@ -34,8 +34,8 @@ Branch: `polaron-v10-07` (from tag `g4cmp-V10-07-01`), reference build Geant4 11
 1. [x] Hole mass tensor (lattice + reader) - own small upstream PR (aac1d46b, 2026-12-01)
 2. [x] Polaron plumbing from `es-polaron-plumbing` (2026-12-01; see DECISIONS for what was and was not ported)
 3. Six-mode Froehlich LO rate, parameters in `config.txt`
-4. `BareToPolaron`: electron -> large polaron; **hole self-traps (stops)**
-5. One scattering process on the G4CMPVScatteringRate pattern; velocity from the energy
+4. `BareToPolaron`: electron -> large polaron; **hole self-traps at creation** (immediate conversion, created at rest, kinetic + self-trapping energy deposited as phonons locally); test asserts zero hole drift steps
+5. One scattering process on the G4CMPVScatteringRate pattern; velocity from the energy; e-polaron mass 0.300 m0 made configurable (sweep 0.29-0.32); fix G4CMPTimeStepper for polarons (charge sign, mass, L0)
 
 Drop or postpone: `PolaronFormation` (V1), `ScatteringRateInterface`, `PolaronOpticalScattering`, hopping (negligible at mK), separate polaron boundary process.
 

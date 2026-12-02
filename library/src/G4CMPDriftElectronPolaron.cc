@@ -7,8 +7,10 @@
 /// \brief Definition of the G4CMPDriftElectronPolaron particle class
 //
 // 20261201  I. Hernandez -- Ported from es-polaron-plumbing (ee572328).
-//		Mass below is a placeholder (not referenced); no process
-//		sets a lattice-dependent polaron mass yet.
+//		Mass 0.300 m_e: sapphire electron polaron, Heinz et al.,
+//		PRL 90, 247401 (band mass 0.25 m_e, "equivalently 0.3 m_e";
+//		= 0.25 (1 + alpha_eff/6), alpha_eff = 1.21).  Material
+//		specific: to be made configurable (sweep 0.29-0.32).
 
 #include "G4CMPDriftElectronPolaron.hh"
 #include "G4ParticleTable.hh"
@@ -36,7 +38,7 @@ G4CMPDriftElectronPolaron* G4CMPDriftElectronPolaron::Definition() {
     //             stable         lifetime    decay table
     //             shortlived      subType    anti_encoding
     anInstance = new G4ParticleDefinition(
-                 name,  0.3*electron_mass_c2,       0.0*MeV,    -1.*eplus,
+                 name,  0.300*electron_mass_c2,       0.0*MeV,    -1.*eplus,
                     1,               0,             0,
                     0,               0,             0,
              "lepton",               0,             0,             0,

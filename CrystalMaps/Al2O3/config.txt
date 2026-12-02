@@ -22,8 +22,17 @@ vsound 11200.0 m/s	# Longitudinal sound speed DOI:https://doi.org/10.1103/PhysRe
 vtrans 6040.0 m/s	# Transverse sound speed DOI:https://doi.org/10.1103/PhysRevB.29.2190
 # Charge carrier parameters (polaron-v10-07)
 # z is the c-axis: same frame as the stiffness constants (C33 axial, C14 != 0)
+bandgap 9.1 eV	# Direct at Gamma; 8.8 eV at 300 K, -1.1 meV/K, linear to 0 K
+		# (French, J. Am. Ceram. Soc. 73, 477 (1990))
 pairEnergy 27.0 eV	# Mean energy per e-h pair
 fanoFactor 0.382
+# Electron band at Gamma, isotropic.  No valley lines: G4CMP then assumes a
+# direct gap with one Gamma valley (warning Lattice012).  'valley'/'valleyDir'
+# would also add an anti-valley.
+emass 0.25 0.25 0.25	# Band mass, per m(electron) (Heinz et al., PRL 90, 247401)
+acDeform_e 19 eV	# Heinz et al. (fit to mobility, not a direct measurement)
+acDeform_h 19 eV	# PLACEHOLDER = electron value; holes self-trap at creation,
+			# no process reads it (G4CMP requires l0_h for a charge lattice)
 # Hole band at Gamma, E = A kz^2 + B kperp^2 (D = 0, no trigonal warping):
 # light mass along c, heavy in the basal plane
 hmass_tensor 6.3 6.3 0.36	# m_perp m_perp m_par(c), per m(electron)
@@ -31,5 +40,5 @@ hmass_tensor 6.3 6.3 0.36	# m_perp m_perp m_par(c), per m(electron)
 # (Krupka et al. 1999, whispering-gallery modes; citation to confirm).
 # Scalar = sqrt(eps_perp*eps_par), the in-plane effective value
 epsilon 10.26
-# Not yet set: bandgap, emass, acDeform_e/h (or l0_e/l0_h).  Setting bandgap
-# or emass makes this a charge lattice, which requires the scattering lengths.
+# Electron polaron mass 0.300 m0 is not a lattice parameter (particle mass;
+# see docs/DECISIONS.md).

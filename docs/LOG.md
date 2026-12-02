@@ -49,3 +49,9 @@ One entry per working session or overnight run: date, who, what changed, tests, 
 - Checked: sums 1.165 (E||c), 1.236 (E perp c), 2.401 (all); (1/3)(1.165) + (2/3)(1.236) = 1.212. V3 table found in docs/history/notes/OPTICAL_MODES_UPDATE.md: 59.7 meV mode 0.5203 vs 0.068 (7.65x); other modes also off (63.3 meV 37x too weak, 109/112 meV ~3x too weak).
 - config.txt not changed: emass would flag a charge lattice, which then needs bandgap and l0_h (see Open).
 
+## 2026-12-01 (late night) - polaron mass, band gap, hole self-trapping; Al2O3 charge lattice (Israel + Claude)
+- Recorded: e-polaron mass 0.300 m0 (sweep 0.29-0.32); band gap 9.1 eV (French 1990); holes self-trap at creation; acDeform_h placeholder.
+- CrystalMaps/Al2O3/config.txt: added bandgap 9.1 eV, emass 0.25 0.25 0.25, acDeform_e 19 eV, acDeform_h 19 eV (placeholder). Loads with one Gamma valley, l0_e 7.06 um, l0_h 0.12 um; only warning Lattice012 (no valley lines, expected). First attempt with `valley 0 0 0 deg` gave 2 valleys (reader adds anti-valleys) and an IV warning; removed.
+- G4CMPDriftElectronPolaron mass now documented (0.300 m_e, Heinz et al.); hole polaron 3.6 m_e documented as unused placeholder. No behaviour change.
+- Tests: testHoleMassTensor, testPolaronPlumbing 0 failures; phonon and charge examples bit-identical.
+

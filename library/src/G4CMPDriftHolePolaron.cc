@@ -7,8 +7,9 @@
 /// \brief Definition of the G4CMPDriftHolePolaron particle class
 //
 // 20261201  I. Hernandez -- Ported from es-polaron-plumbing (ee572328).
-//		Mass below is a placeholder (not referenced); no process
-//		sets a lattice-dependent polaron mass yet.
+//		Mass 3.6 m_e is a placeholder (unreferenced, from V1):
+//		hole polarons are created at rest (self-trapped) and never
+//		drift, so it is not used.
 
 #include "G4CMPDriftHolePolaron.hh"
 #include "G4ParticleTable.hh"
