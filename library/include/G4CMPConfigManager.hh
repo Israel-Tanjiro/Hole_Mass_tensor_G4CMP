@@ -55,6 +55,7 @@
 // 20260606  G4CMP-578: Add primaryPhononEnergy parameter for partitioning.
 // 20260903  G4CMP-517: Add new recombinationScale parameter for bulk recomb.
 // 20261202  I. Hernandez -- Add holeEnergyToPhonons switch for hole self-trapping.
+// 20261202  I. Hernandez -- Add loEnergyToPhonons switch for LO emission.
 
 #include "globals.hh"
 #include <iosfwd>
@@ -91,6 +92,7 @@ public:
   static G4bool FanoStatisticsEnabled()  { return Instance()->fanoEnabled; }
   static G4bool KeepKaplanPhonons()      { return Instance()->kaplanKeepPh; }
   static G4bool HoleEnergyToPhonons()    { return Instance()->holeToPhonons; }
+  static G4bool LOEnergyToPhonons()      { return Instance()->loToPhonons; }
   static G4bool CreateChargeCloud()      { return Instance()->chargeCloud; }
   static G4bool RecordMinETracks()       { return Instance()->recordMinE; }
   static G4double GetSurfaceClearance()  { return Instance()->clearance; }
@@ -151,6 +153,7 @@ public:
   static void EnableFanoStatistics(G4bool value) { Instance()->fanoEnabled = value; }
   static void KeepKaplanPhonons(G4bool value) { Instance()->kaplanKeepPh = value; }
   static void HoleEnergyToPhonons(G4bool value) { Instance()->holeToPhonons = value; }
+  static void LOEnergyToPhonons(G4bool value) { Instance()->loToPhonons = value; }
   static void SetIVRateModel(G4String value) { Instance()->IVRateModel = value; }
   static void CreateChargeCloud(G4bool value) { Instance()->chargeCloud = value; }
   static void SetSafetyNSweep2D(G4int value) { Instance()->safetyNSweep2D = value; }
@@ -243,6 +246,7 @@ private:
   G4bool fanoEnabled;	 // Apply Fano statistics to ionization energy deposits ($G4CMP_FANO_ENABLED)
   G4bool kaplanKeepPh;   // Emit or iterate over all phonons in KaplanQP ($G4CMP_KAPLAN_KEEP)
   G4bool holeToPhonons;  // Self-trapped hole energy -> phonons, else local ($G4CMP_HOLE_TO_PHONONS)
+  G4bool loToPhonons;    // Emitted LO energy -> acoustic phonons, else local ($G4CMP_LO_TO_PHONONS)
   G4bool chargeCloud;    // Produce e/h pairs around position ($G4CMP_CHARGE_CLOUD) 
   G4bool recordMinE;     // Store below-minimum track energy as NIEL when killed
   G4VNIELPartition* nielPartition; // Function class to compute non-ionizing ($G4CMP_NIEL_FUNCTION)

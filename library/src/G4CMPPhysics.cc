@@ -27,6 +27,7 @@
 //		(holes self-trap; created at rest).
 // 20261202  I. Hernandez -- Add G4CMPBareToPolaron to bare e- and h+ (acts only
 //		in lattices with LO modes); G4CMPHolePolaronRest on h-polarons.
+// 20261202  I. Hernandez -- Add G4CMPLOPhononEmission to bare e- (polar lattices).
 
 #include "G4CMPPhysics.hh"
 #include "G4CMPBogoliubovQP.hh"
@@ -38,6 +39,7 @@
 #include "G4CMPDriftHolePolaron.hh"
 #include "G4CMPBareToPolaron.hh"
 #include "G4CMPHolePolaronRest.hh"
+#include "G4CMPLOPhononEmission.hh"
 #include "G4CMPDriftRecombinationProcess.hh"
 #include "G4CMPDriftTrappingProcess.hh"
 #include "G4CMPDriftTrapIonization.hh"
@@ -216,6 +218,9 @@ void G4CMPPhysics::ConstructProcess() {
   G4VProcess* toPolaron = new G4CMPBareToPolaron;
   AddG4CMPProcess(toPolaron, edrift);
   AddG4CMPProcess(toPolaron, hdrift);
+
+  // Polar LO phonon emission by bare electrons (lattices with LO modes)
+  AddG4CMPProcess(new G4CMPLOPhononEmission, edrift);
 
   // Polarons: plumbing only, no scattering or formation processes yet
   // NOTE: G4CMPTimeStepper treats any non-electron as a hole (sign, mass, L0)

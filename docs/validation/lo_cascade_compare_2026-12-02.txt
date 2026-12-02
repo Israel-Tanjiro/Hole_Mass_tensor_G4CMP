@@ -1,0 +1,17 @@
+Geant4: 2000 electrons; Python: 20000 electrons; Python acceptance 0.5091
+quantity                                 Geant4           Python       z
+emissions, 48 meV mode            0.4385±0.0146    0.4709±0.0049   -2.11
+emissions, 59.7 meV mode          1.6850±0.0286    1.6961±0.0091   -0.37
+emissions, 63.3 meV mode          1.7515±0.0287    1.7660±0.0094   -0.48
+emissions, 78.1 meV mode          0.1995±0.0102    0.1948±0.0031    0.44
+emissions, 109 meV mode          23.4015±0.0954   23.4045±0.0302   -0.03
+emissions, 112 meV mode          55.1635±0.0939   55.1333±0.0298    0.31
+emissions, total                 82.6395±0.0198   82.6656±0.0065   -1.25
+time to < 48 meV [ps]             1.0665±0.0654    1.1321±0.0463   -0.82
+energy at conversion [meV]       22.8311±0.3248   23.1177±0.1022   -0.84
+time percentiles [ps]                    Geant4           Python
+  p50                                    0.5727           0.5676
+  p90                                    1.2488           1.3218
+  p99                                    9.2368           9.5924
+  max                                   77.9474         509.5829
+max |z| = 2.11 -> AGREE (threshold 4)

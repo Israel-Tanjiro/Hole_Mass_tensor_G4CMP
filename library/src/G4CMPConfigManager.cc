@@ -56,6 +56,7 @@
 // 20260707  G4CMP-641: Use new RegisterCustomModel() for Physics in G4 11.4.2+
 // 20260903  G4CMP-517: Add scale factor for recombination MFP limit
 // 20261202  I. Hernandez -- Add holeEnergyToPhonons ($G4CMP_HOLE_TO_PHONONS).
+// 20261202  I. Hernandez -- Add loEnergyToPhonons ($G4CMP_LO_TO_PHONONS).
 
 #include "G4CMPConfigManager.hh"
 #include "G4CMPConfigMessenger.hh"
@@ -133,6 +134,7 @@ G4CMPConfigManager::G4CMPConfigManager()
     fanoEnabled(getenv("G4CMP_FANO_ENABLED")?atoi(getenv("G4CMP_FANO_ENABLED")):1),
     kaplanKeepPh(getenv("G4CMP_KAPLAN_KEEP")?atoi(getenv("G4CMP_KAPLAN_KEEP")):true),
     holeToPhonons(getenv("G4CMP_HOLE_TO_PHONONS")?atoi(getenv("G4CMP_HOLE_TO_PHONONS")):true),
+    loToPhonons(getenv("G4CMP_LO_TO_PHONONS")?atoi(getenv("G4CMP_LO_TO_PHONONS")):true),
     chargeCloud(getenv("G4CMP_CHARGE_CLOUD")?atoi(getenv("G4CMP_CHARGE_CLOUD")):0),
     recordMinE(getenv("G4CMP_RECORD_EMIN")?atoi(getenv("G4CMP_RECORD_EMIN")):true),
     nielPartition(0),
@@ -180,7 +182,7 @@ G4CMPConfigManager::G4CMPConfigManager(const G4CMPConfigManager& master)
     pSurfStepSize(master.pSurfStepSize), recombScale(master.recombScale),
     useKVsolver(master.useKVsolver),
     fanoEnabled(master.fanoEnabled), kaplanKeepPh(master.kaplanKeepPh),
-    holeToPhonons(master.holeToPhonons),
+    holeToPhonons(master.holeToPhonons), loToPhonons(master.loToPhonons),
     chargeCloud(master.chargeCloud), 
     recordMinE(master.recordMinE), nielPartition(master.nielPartition),
     Empklow(master.Empklow), Empkhigh(master.Empkhigh),
@@ -280,6 +282,7 @@ void G4CMPConfigManager::printConfig(std::ostream& os) const {
      << "\n/g4cmp/enableFanoStatistics " << fanoEnabled << "\t\t\t# G4CMP_FANO_ENABLED"
      << "\n/g4cmp/kaplanKeepPhonons " << kaplanKeepPh << "\t\t\t# G4CMP_KAPLAN_KEEP "
      << "\n/g4cmp/holeEnergyToPhonons " << holeToPhonons << "\t\t\t# G4CMP_HOLE_TO_PHONONS"
+     << "\n/g4cmp/loEnergyToPhonons " << loToPhonons << "\t\t\t# G4CMP_LO_TO_PHONONS"
      << "\n/g4cmp/createChargeCloud " << chargeCloud << "\t\t\t# G4CMP_CHARGE_CLOUD"
      << "\n/g4cmp/recordMinETracks " << recordMinE << "\t\t\t# G4CMP_RECORD_EMIN"
      << "\n/g4cmp/NIELPartition "

@@ -35,7 +35,8 @@ Branch: `polaron-v10-07` (from tag `g4cmp-V10-07-01`), reference build Geant4 11
 2. [x] Polaron plumbing from `es-polaron-plumbing` (2026-12-01; see DECISIONS for what was and was not ported)
 3. [x] Six-mode Froehlich LO rate, parameters in `config.txt` (G4CMPLOPhononRate, `loMode` lines; 2026-12-01)
 4. [x] `BareToPolaron`: electron -> large polaron; **hole self-traps at creation** (immediate conversion, created at rest, kinetic + self-trapping energy deposited as phonons locally); test asserts zero hole drift steps
-5. One scattering process on the G4CMPVScatteringRate pattern; velocity from the energy; e-polaron mass 0.300 m0 made configurable (sweep 0.29-0.32); fix G4CMPTimeStepper for polarons (charge sign, mass, L0)
+5. [x] 5a LO emission process (G4CMPLOPhononEmission) and [x] e-polaron mass in config (polaronMass_e), night/2026-12-02.
+   [ ] 5b polaron scattering (acoustic) and G4CMPTimeStepper fix for polarons (charge sign, mass, L0): needs the polaron acoustic-scattering decision
 
 Drop or postpone: `PolaronFormation` (V1), `ScatteringRateInterface`, `PolaronOpticalScattering`, hopping (negligible at mK), separate polaron boundary process.
 

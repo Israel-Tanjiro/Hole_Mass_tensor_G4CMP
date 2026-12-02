@@ -11,7 +11,9 @@
 /// numbers, so non-polar simulations are unchanged.
 ///
 /// Electron: converts when its kinetic energy drops below the lowest LO
-///   energy (end of the LO cascade).  The momentum p is kept; the polaron
+///   energy (end of the LO cascade), within 1e-6 relative: energies exactly
+///   at threshold arise from mode-energy coincidences (111.3 - 63.3 = 48.0
+///   meV), where the emission rate vanishes.  The momentum p is kept; the polaron
 ///   (G4CMPDriftElectronPolaron, mass m_p from lattice 'polaronMass_e', else
 ///   the particle mass) gets E' = p^2/2m_p (relativistic
 ///   form), and E_bare - E' (> 0, since m_p > m*) is deposited locally as

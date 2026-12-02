@@ -71,3 +71,19 @@ One entry per working session or overnight run: date, who, what changed, tests, 
 - Regression: all four new tests 0 failures; testHVtransform 53 (baseline); phonon and charge examples bit-identical to g4cmp-V10-07-01. Build 0 warnings.
 - Next: piece 5, LO emission process (G4CMPLOPhononRate + thinning with cos^2/sin^2), so 9 eV electrons cascade by LO emission instead of the acoustic (Luke) path; plus configurable e-polaron mass and TimeStepper fix.
 
+## 2026-12-02 overnight (night/2026-12-02, Claude; tasks from docs/NEXT.md)
+- Branch night/2026-12-02 off polaron-v10-07 (791c6adb). No push, no deletes, other branches untouched.
+- Task 2 done (4452a64b): lattice keyword polaronMass_e; G4CMPBareToPolaron uses it for E' and sets the polaron's dynamic mass (particle mass only as fallback); Al2O3 0.300. testBareToPolaron: dynamic mass = lattice value; mass source check (unset -> particle, 0.31 -> 0.31).
+- Task 1 done: G4CMPLOPhononEmission (subtype 324) on bare electrons; /g4cmp/loEnergyToPhonons ($G4CMP_LO_TO_PHONONS); BareToPolaron threshold tolerance 1e-6 relative.
+- tests/testLOPhononEmission (full run, 10 mm sapphire cube, 20 mK, Luke and time stepper inactivated): every emission Delta E = one LO energy (1e-9 rel.), p' on the band, direction changes; rejected attempts unchanged; local deposit / phonon secondaries = hbar w; all electrons convert below 48 meV. 0 failures. 2000 electrons in 6.7 s.
+- Thinning acceptance 0.506 (Geant4) / 0.509 (Python) at the 9 eV cascade; matches the direction-averaged/unit-weight rate ratio (229/450 = 0.51 at 1 eV).
+- Independent Python Monte Carlo (docs/validation/lo_cascade_compare.py, written from DECISIONS, 20000 e-) vs Geant4 (2000 e-), docs/validation/lo_cascade_compare_2026-12-02.txt: emissions per mode 0.44/1.69/1.75/0.20/23.4/55.2 (48/59.7/63.3/78.1/109/112 meV), total 82.64 vs 82.67; time to < 48 meV mean 1.07 vs 1.13 ps, median 0.573 vs 0.568 ps, p90 1.25 vs 1.32, p99 9.2 vs 9.6 ps; energy at conversion 22.8 vs 23.1 meV. Max |z| = 2.11 (48 meV mode count). AGREE.
+- Bugs found and fixed during validation:
+  1. Rejected attempts change Ekin by ~1e-12 relative (Geant4 bookkeeping; same in upstream Luke); test classifies with a relative tolerance.
+  2. Threshold coincidence (111.3 - 63.3 = 48.0 meV): electrons stuck at threshold (rate -> 0) for up to 7.9 ns, ending at 2e-10 eV; first fix (1e-9 tolerance) too tight because rounding accumulates to ~5e-9 over ~80 emissions; 1e-6 (48 neV) fixes it (max time 7880 -> 78 ps).
+  3. Upstream electron MapPtoEkin cancellation visible at E' < 3 meV (~4e-9 on p^2); test tolerance energy-dependent.
+- Regression: all five new tests 0 failures; testHVtransform 53 (baseline); latticeVecs identical; phonon and charge examples bit-identical to g4cmp-V10-07-01; build 0 warnings.
+- Physics result (sapphire, 20 mK, LO only): a 9 eV electron emits ~83 LO phonons (two thirds in the 112 meV E perp c mode) and becomes a polaron at ~23 meV after ~0.6 ps (median); the tail (p99 ~9 ps) comes from electrons just above 48 meV where the emission rate vanishes. With Luke active, acoustic emission will shorten that tail.
+- Not done (per NEXT.md): polaron acoustic scattering and the TimeStepper fix (need Israel's decision).
+- To merge: review on the Mac (`git log polaron-v10-07..night/2026-12-02`), then fast-forward polaron-v10-07.
+

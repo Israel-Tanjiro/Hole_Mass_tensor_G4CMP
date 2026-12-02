@@ -51,6 +51,10 @@ One line per decision: date - decision - reason. Newest at the bottom.
 - 2026-12-02 - Switch: /g4cmp/holeEnergyToPhonons (env G4CMP_HOLE_TO_PHONONS), default true; lattice keyword holeSelfTrap <E> <unit>.
 - 2026-12-02 - G4CMPHolePolaronRest: at-rest process on h-polarons, acts immediately, no random numbers - Geant4 deletes zero-energy secondaries that have no at-rest process (G4SteppingManager::ProcessSecondariesFromParticleChange), so without it the trapped hole was never tracked and its trap position was lost. Each trapped hole is now one zero-length step at the trap point.
 - 2026-12-02 - Local energy deposits (electron E_bare - E', hole energy when the switch is off or all phonons downsampled away) are proposed as non-ionizing energy, as upstream does in DoAbsorption.
+- 2026-12-02 - LO phonon energy (hbar w_s per emission) becomes acoustic phonons at the emission point (G4CMPEnergyPartition, Debye split, downsampled); switch /g4cmp/loEnergyToPhonons ($G4CMP_LO_TO_PHONONS), default true; else local deposit.
+- 2026-12-02 - Electron polaron mass is a material constant: lattice keyword polaronMass_e (Al2O3 0.300), no run-time command; 0.29-0.32 systematic by editing the config.
+- 2026-12-02 - G4CMPLOPhononEmission sampling: mode by rate share; |q| log-uniform in [p-p', p+p'] (dGamma/dq ~ 1/q); azimuth uniform; accept with cos^2/sin^2 of q to c; rejection = no change. p' = p - q, E' = E - hbar w exactly. Inactive and RNG-free outside polar lattices; inside, plain discrete step length (no G4CMPVDriftProcess minimum-step override, which would cap the ~10 nm LO mean free path if $G4CMP_MIN_STEP were set). No emission on geometry-limited steps (as Luke).
+- 2026-12-02 - Electron conversion threshold: E < E_LO,min x (1 + 1e-6) (48 neV). Found in validation: mode-energy coincidences (111.3 - 63.3 = 48.0 meV) left electrons at threshold within rounding (~1e-9 accumulated over ~80 emissions), where the 48 meV rate ~ 2 sqrt(u-1) vanishes; they waited up to 7.9 ns and ended at 2e-10 eV. 48 neV << kT(20 mK) = 1.7 ueV.
 
 
 ## Open
@@ -64,3 +68,5 @@ One line per decision: date - decision - reason. Newest at the bottom.
 - holeSelfTrap 0.77 eV: citation needed.
 - Trapped holes as persistent objects: Geant4 tracks one particle at a time, so the e-h Onsager attraction and recombination with trapped holes need a per-event registry of trapped-hole positions (filled by G4CMPHolePolaronRest or BareToPolaron), not live tracks. Design with the Onsager piece.
 - Electron conversion uses the track momentum as hbar k: exact for the isotropic Gamma valley (sapphire), not for anisotropic multi-valley electrons (irrelevant while only polar lattices convert).
+- Upstream electron MapPtoEkin cancellation now seen in practice: track momentum off the band by ~4e-9 relative at E' = 0.6 meV (testLOPhononEmission uses an energy-dependent tolerance). Report upstream with the testHVtransform note.
+- LO cascade validation: the 48 meV-mode emission count differs from the Python reference by z = -2.1 (other 8 quantities |z| <= 1.25). Within statistics for 9 comparisons; recheck with a larger run.

@@ -9,6 +9,7 @@
 //
 // 20261202  I. Hernandez -- New process (piece 4 of the polaron chain).
 // 20261202  I. Hernandez -- Polaron mass from lattice 'polaronMass_e'.
+// 20261202  I. Hernandez -- 1e-6 relative tolerance on electron threshold.
 
 #include "G4CMPBareToPolaron.hh"
 #include "G4CMPConfigManager.hh"
@@ -99,8 +100,12 @@ G4bool G4CMPBareToPolaron::ConversionDue(const G4Track& track) {
 
   if (G4CMP::IsHole(track)) return true;		// Self-traps at creation
 
-  if (G4CMP::IsElectron(track))			// End of LO cascade
-    return (GetKineticEnergy(track) < ElectronThreshold());
+  // End of LO cascade.  Relative tolerance 1e-6 (48 neV): mode-energy coincidences
+  // (e.g. 111.3 - 63.3 = 48.0 meV) leave E at the threshold within
+  // accumulated rounding (~1e-9 after ~80 emissions), where the 48 meV
+  // emission rate ~ 2 sqrt(u-1) vanishes
+  if (G4CMP::IsElectron(track))
+    return (GetKineticEnergy(track) < ElectronThreshold()*(1.+1e-6));
 
   return false;
 }

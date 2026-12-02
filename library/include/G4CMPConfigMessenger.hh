@@ -50,7 +50,7 @@
 // 20260429  G4CMP-598: Add macro command for minimum particle generation.
 // 20260606  G4CMP-578: Add macro command for primary phonon energy.
 // 20260903  G4CMP-517: Add macro command for recombination MFP scaling.
-// 20261202  I. Hernandez -- Add /g4cmp/holeEnergyToPhonons.
+// 20261202  I. Hernandez -- Add /g4cmp/holeEnergyToPhonons, loEnergyToPhonons.
 
 #include "G4UImessenger.hh"
 
@@ -111,6 +111,7 @@ private:
   G4UIcmdWithABool*   fanoStatsCmd;
   G4UIcmdWithABool*   kaplanKeepCmd;
   G4UIcmdWithABool*   holeToPhononCmd;
+  G4UIcmdWithABool*   loToPhononCmd;
   G4UIcmdWithABool*   ehCloudCmd;
   G4UIcmdWithABool*   recordMinECmd;
   G4UIcmdWithAnInteger* minParCmd;
