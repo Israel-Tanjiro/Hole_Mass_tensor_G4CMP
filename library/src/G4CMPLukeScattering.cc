@@ -49,6 +49,8 @@
 // 20260212  G4CMP-581 -- Check for valid secondary, use Edep if null.
 // 20260608  Fix debug-file FatalException message copied from LatticeReader
 // 20261202  I. Hernandez -- Electron polarons: isotropic k = p/hbar, polaron mass, P = hbar k.
+// 20261202  I. Hernandez -- Electron polarons emit LA phonons only (scalar
+//		deformation potential); bare carriers keep the DOS choice.
 
 #include "G4CMPLukeScattering.hh"
 #include "G4CMPConfigManager.hh"
@@ -341,7 +343,10 @@ G4VParticleChange* G4CMPLukeScattering::PostStepDoIt(const G4Track& aTrack,
     G4CMP::ChoosePhononWeight(G4CMPConfigManager::GetLukeSampling());
   G4Track* phonon=0;
   if (weight > 0.) {
-    phonon = G4CMP::CreatePhonon(aTrack, G4PhononPolarization::UNKNOWN,
+    // e-polarons: scalar deformation potential couples to LA only
+    const G4int pol = (IsElectronPolaron() ? G4PhononPolarization::Long
+		       : G4PhononPolarization::UNKNOWN);
+    phonon = G4CMP::CreatePhonon(aTrack, pol,
 				 GetGlobalDirection(qvec), Ephonon,
 				 aTrack.GetGlobalTime(),
 				 aTrack.GetPosition());

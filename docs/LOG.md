@@ -101,5 +101,6 @@ One entry per working session or overnight run: date, who, what changed, tests, 
 - Test bookkeeping: G4CMP deposits NIEL, which Geant4 keeps out of GetTotalEnergyDeposit(); energy balances must sum total + NIEL.
 - tests/testPolaronLuke (new): l0_ep vs formula and ratio; 80 ueV polaron ballistic, no Luke, energy constant; 2 meV polaron: mean distance to first emission 6.26 +- 0.31 um vs lambda = v/Gamma = 6.23 um (400 events), energy conserved per emission (8e-17), no emission below 107 ueV, deposits + phonons = E0; 1 V/m field: deposits + phonons = E0 + qE.dr to 2.7e-8 with q = -e. ~3 emissions per 2 meV polaron; energy at the surface 2-159 ueV (mean 74).
 - Regression (11.3.2): all six polaron tests 0 failures; testHVtransform 53 (baseline); phonon and charge examples bit-identical to g4cmp-V10-07-01.
-- Cloud Geant4 10.7.4 build started (GCC 13 needs -include cstdint for 10.7's CLHEP).
+- Cloud Geant4 10.7.4 build started (GCC 13 needs -include cstdint for 10.7's CLHEP).- Mac (10.7.4): all six polaron tests 0 failures (Israel).
+- Decision: LA-only polaron emission. Upstream Luke created phonons with DOS-chosen polarization; e-polaron Luke phonons now LA (test 3e). New numbers (RNG sequence changed): first-emission distance 6.37 +- 0.31 um vs 6.23 um; field balance 1.1e-7. Ge/Si examples bit-identical.
 

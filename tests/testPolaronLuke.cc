@@ -21,7 +21,8 @@
 //        lambda = v/Gamma, Gamma = (vs/3 l0_ep) (M-1)^3/M, M = k/k_s;
 //     b. every Luke step conserves energy (E_pre - E_post = E_phonon);
 //     c. no Luke emission starts below 1/2 m* vs^2 (relativistic form);
-//     d. per track, deposits + phonons = E0.
+//     d. per track, deposits + phonons = E0;
+//     e. every emitted phonon is longitudinal (LA).
 //  4. Crystal B (field): per track, deposits + phonons = E0 + W with
 //     W = -e E.(r_end - r_0) (polaron charge -e), to 1e-6 relative
 //     (field-integration accuracy; a wrong sign gives O(1)).
@@ -95,7 +96,7 @@ namespace {
     G4double length, preE, postE, edep, weight;
     G4ThreeVector prePos, postPos, preDir, postDir;
     G4double secE;				// Sum of secondary E*w/w_trk
-    G4int nsec;
+    G4int nsec, nsecLA;
   };
   std::vector<Rec> steps;
   G4int eventID = 0;
@@ -185,11 +186,12 @@ public:
     r.postPos = step->GetPostStepPoint()->GetPosition();
     r.preDir = step->GetPreStepPoint()->GetMomentumDirection();
     r.postDir = step->GetPostStepPoint()->GetMomentumDirection();
-    r.secE = 0.; r.nsec = 0;
+    r.secE = 0.; r.nsec = 0; r.nsecLA = 0;
     const std::vector<const G4Track*>* secs = step->GetSecondaryInCurrentStep();
     if (secs) for (const G4Track* st: *secs) {
       r.secE += st->GetKineticEnergy()*st->GetWeight()/r.weight;
       r.nsec++;
+      if (st->GetDefinition()->GetParticleName() == "phononL") r.nsecLA++;
     }
     // Only polaron steps are needed; phonons are counted as secondaries
     if (r.name == "G4CMPDriftElectronPolaron") steps.push_back(r);
@@ -306,7 +308,7 @@ void checkLuke(G4int nEvt, G4double E0) {
   std::map<G4int,G4double> firstPath;	// event -> distance to first emission
   std::map<G4int,G4bool> done;
   std::map<G4int,G4double> sumOut;	// event -> deposits + phonons
-  G4int nLuke = 0, nBadE = 0, nBelow = 0, nNoSec = 0;
+  G4int nLuke = 0, nBadE = 0, nBelow = 0, nNoSec = 0, nNotLA = 0;
   G4double maxErel = 0.;
   std::vector<G4double> finalE;
   for (const Rec& r: steps) {
@@ -319,6 +321,7 @@ void checkLuke(G4int nEvt, G4double E0) {
     if (r.proc == "G4CMPLukeScattering") {
       nLuke++;
       if (r.nsec == 0 && r.edep <= 0.) nNoSec++;
+      if (r.nsec != r.nsecLA) nNotLA++;
       G4double dE = r.preE - r.postE - r.secE - r.edep;
       maxErel = std::max(maxErel, std::fabs(dE)/r.preE);
       if (std::fabs(dE) > 1e-9*r.preE) nBadE++;
@@ -342,6 +345,7 @@ void checkLuke(G4int nEvt, G4double E0) {
   expect("3b: energy conserved in every Luke step", nBadE == 0);
   expect("3b: every Luke step makes a phonon or deposit", nNoSec == 0);
   expect("3c: no emission below 1/2 m* vs^2", nBelow == 0);
+  expect("3e: every Luke phonon is LA", nNotLA == 0);
   check("3d: deposits + phonons = E0 [ueV]", maxBal/ueV_, 0., 1e-9*E0/ueV_);
 
   if (verbose>1) {
