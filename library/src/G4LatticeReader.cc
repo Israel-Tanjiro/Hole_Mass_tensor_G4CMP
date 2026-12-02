@@ -41,6 +41,7 @@
 // 20261201  I. Hernandez -- Add 'hmass_tensor' (diagonal hole mass tensor).
 // 20261201  I. Hernandez -- Add 'loMode <E> <unit> <alpha> par|perp'.
 // 20261202  I. Hernandez -- Add 'holeSelfTrap <E> <unit>', 'polaronMass_e <m/m_e>'.
+// 20261202  I. Hernandez -- Add 'l0_ep' (electron polaron scattering length).
 
 #include "G4LatticeReader.hh"
 #include "G4CMPConfigManager.hh"
@@ -217,6 +218,7 @@ G4bool G4LatticeReader::ProcessValue(const G4String& name) {
   else if (name == "l0_e")          pLattice->SetElectronScatter(fValue*ProcessUnits("Length"));
   else if (name == "hscat")         pLattice->SetHoleScatter(fValue*ProcessUnits("Length"));
   else if (name == "l0_h")          pLattice->SetHoleScatter(fValue*ProcessUnits("Length"));
+  else if (name == "l0_ep")         pLattice->SetElectronPolaronScatter(fValue*ProcessUnits("Length"));
   else if (name == "hmass")         pLattice->SetHoleMass(fValue*mElectron);
   else if (name == "acdeform_e") pLattice->SetElectronAcousticDeform(fValue*ProcessUnits("Energy"));
   else if (name == "acdeform_h") pLattice->SetHoleAcousticDeform(fValue*ProcessUnits("Energy"));

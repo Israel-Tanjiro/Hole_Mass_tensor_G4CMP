@@ -23,6 +23,7 @@ make_binaries("electron_Epv" "latticeVecs" "luke_dist" "testBlockData"
       	      "testFanoFactor" "testTemperature" "testNRyield"
               "testSolidUtils" "testHoleMassTensor"
               "testPolaronPlumbing" "testLOPhononRate"
-              "testBareToPolaron" "testLOPhononEmission")
+              "testBareToPolaron" "testLOPhononEmission"
+              "testPolaronLuke")
 
 

@@ -46,6 +46,7 @@
 // 20250814  Add UpdatePhononWavevector() to update phonon wavevector and Vg.
 // 20251116  For G4 11, use #include "G4VTouchable.hh"
 // 20261201  I. Hernandez -- Add IsElectronPolaron(), IsHolePolaron(), IsPolaron().
+// 20261202  I. Hernandez -- Add GetElectronPolaronMass() (lattice value or particle default).
 
 #ifndef G4CMPProcessUtils_hh
 #define G4CMPProcessUtils_hh 1
@@ -107,6 +108,9 @@ public:
   G4bool IsElectronPolaron() const;
   G4bool IsHolePolaron() const;
   G4bool IsPolaron() const;
+
+  // Electron polaron mass: lattice 'polaronMass_e', else particle default
+  G4double GetElectronPolaronMass() const;
   
   // Set configuration manually, without a track
   void FindLattice(const G4VPhysicalVolume* volume);

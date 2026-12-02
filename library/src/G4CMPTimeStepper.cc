@@ -47,6 +47,8 @@
 //              flips
 // 20240712 M. Kelsey -- Protect minimum MFP calculation for zero field.
 // 20250616 M. Kelsey -- Rename MFP variables to be more descriptive.
+// 20261202  I. Hernandez -- Electron polarons: own mass, l0_ep and negative charge
+//		(previously treated as holes).
 
 #include "G4CMPTimeStepper.hh"
 #include "G4CMPConfigManager.hh"
@@ -171,6 +173,7 @@ G4double G4CMPTimeStepper::GetMeanFreePath(const G4Track& aTrack, G4double,
   G4ThreeVector fieldVector = G4CMP::GetFieldAtPosition(aTrack);
   if (fieldVector.mag() > 0.) {
     G4double mass = (IsElectron() ? theLattice->GetElectronMass()
+		     : IsElectronPolaron() ? GetElectronPolaronMass()
 		     : theLattice->GetHoleMass());
     G4double stopX = mass*vtrk/(2.*eplus*fieldVector.mag());
     mfpEstop = std::max(stopX/100., 1e-10*m);
@@ -183,7 +186,7 @@ G4double G4CMPTimeStepper::GetMeanFreePath(const G4Track& aTrack, G4double,
   G4double mfp = std::min({mfpEstop, mfpLong, mfpFast, mfpLuke, mfpIV});
 
   if (verboseLevel) {
-    G4cout << GetProcessName() << (IsElectron()?" elec":" hole")
+    G4cout << GetProcessName() << (IsElectron()?" elec":IsElectronPolaron()?" e-pol":" hole")
 	   << " MFP = " << mfp/m << " m" << G4endl;
   }
 
@@ -199,7 +202,7 @@ G4VParticleChange* G4CMPTimeStepper::PostStepDoIt(const G4Track& aTrack,
 
   // Report basic kinematics
   if (verboseLevel) {
-    G4cout << GetProcessName() << (IsElectron()?" elec":" hole")
+    G4cout << GetProcessName() << (IsElectron()?" elec":IsElectronPolaron()?" e-pol":" hole")
 	   << " Ekin " << GetKineticEnergy(aTrack)/eV << " eV," << G4endl
 	   << " p " << GetGlobalMomentum(aTrack)/eV << " "
 	   << GetGlobalMomentum(aTrack).mag()/eV << " eV"
@@ -235,7 +238,7 @@ G4VParticleChange* G4CMPTimeStepper::PostStepDoIt(const G4Track& aTrack,
 	   << " dP " << deltaP/eV << " " << deltaP.mag()/eV << " eV"
 	   << G4endl;
 
-    G4double EvsV = deltaE - (IsElectron()?-1:1)*deltaV;
+    G4double EvsV = deltaE - ((IsElectron()||IsElectronPolaron())?-1:1)*deltaV;
     if (fabs(EvsV) > 1e-12) {
       G4cout << "*** Energy-voltage mismatch: |dE-qdV| " << EvsV/eV
 	     << " > 1e-6 eV" << G4endl;
@@ -271,7 +274,8 @@ G4double G4CMPTimeStepper::DistanceToThreshold(const G4CMPVScatteringRate* rate,
   // Avoid taking "too short" steps, which causes "stuck tracks"
   G4double MINstep = G4CMPConfigManager::GetMinStepScale();
   MINstep *= (IsElectron() ? theLattice->GetElectronScatter()
-		: theLattice->GetHoleScatter());
+	      : IsElectronPolaron() ? theLattice->GetElectronPolaronScatter()
+	      : theLattice->GetHoleScatter());
 
   if (MINstep<0) MINstep = 1e-6*m;
 

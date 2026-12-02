@@ -52,6 +52,7 @@
 // 20261201  I. Hernandez -- Add polar LO phonon modes (Froehlich coupling).
 // 20261202  I. Hernandez -- Add hole self-trapping energy (holeSelfTrap).
 // 20261202  I. Hernandez -- Add electron polaron mass (polaronMass_e).
+// 20261202  I. Hernandez -- Add e-polaron scattering length l0_ep.
 
 #ifndef G4LatticeLogical_h
 #define G4LatticeLogical_h
@@ -330,6 +331,11 @@ public:
   void SetElectronPolaronMass(G4double mp) { fElectronPolaronMass = mp; }
   G4double GetElectronPolaronMass() const { return fElectronPolaronMass; }
 
+  // Electron polaron acoustic scattering length; computed from acDeform_e
+  // and the polaron mass unless set (l0_ep); 0 if no polaron mass
+  void SetElectronPolaronScatter(G4double l0) { fL0_ep = l0; }
+  G4double GetElectronPolaronScatter() const { return fL0_ep; }
+
   // Hole self-trapping (small polaron) energy released at trapping
   void SetHoleSelfTrapEnergy(G4double e) { fHoleSelfTrap = e; }
   G4double GetHoleSelfTrapEnergy() const { return fHoleSelfTrap; }
@@ -460,6 +466,7 @@ private:
   std::vector<G4bool>   fLOParallel;	// true: E || c, false: E perp c
   G4double fHoleSelfTrap;		// Hole self-trapping energy
   G4double fElectronPolaronMass;	// Electron polaron mass (0 = unset)
+  G4double fL0_ep;			// Electron polaron scattering length
 };
 
 // Write lattice structure to output stream

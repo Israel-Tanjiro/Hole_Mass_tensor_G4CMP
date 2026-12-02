@@ -40,6 +40,7 @@
 // 20261201  I. Hernandez -- Add hole mass tensor accessors and hole maps.
 // 20261201  I. Hernandez -- Add LO mode accessors.
 //              from logical lattice and making them physical lattice members
+// 20261202  I. Hernandez -- Forward GetElectronPolaronScatter().
 
 #ifndef G4LatticePhysical_h
 #define G4LatticePhysical_h 1
@@ -217,6 +218,7 @@ public:
 
   G4double GetHoleSelfTrapEnergy() const { return fLattice->GetHoleSelfTrapEnergy(); }
   G4double GetElectronPolaronMass() const { return fLattice->GetElectronPolaronMass(); }
+  G4double GetElectronPolaronScatter() const { return fLattice->GetElectronPolaronScatter(); }
 
   // Polar LO modes (Froehlich coupling)
   G4int NumberOfLOModes() const { return fLattice->NumberOfLOModes(); }

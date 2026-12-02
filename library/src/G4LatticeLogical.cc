@@ -70,6 +70,7 @@
 // 20261202  I. Hernandez -- Add hole self-trapping energy (holeSelfTrap).
 // 20261202  I. Hernandez -- Add electron polaron mass (polaronMass_e).
 // 20261202  I. Hernandez -- Dump loMode in eV (no 'meV' unit in Geant4 10.7).
+// 20261202  I. Hernandez -- Add e-polaron scattering length l0_ep.
 
 #include "G4LatticeLogical.hh"
 #include "G4CMPPhononKinematics.hh"	// **** THIS BREAKS G4 PORTING ****
@@ -103,7 +104,7 @@ G4LatticeLogical::G4LatticeLogical(const G4String& name)
     fIVQuadField(0.), fIVQuadRate(0.), fIVQuadExponent(0.),
     fIVLinExponent(0.), fIVLinRate0(0.), fIVLinRate1(0.),
     fIVModel(G4CMPConfigManager::GetIVRateModel()), fHoleSelfTrap(0.),
-    fElectronPolaronMass(0.) {
+    fElectronPolaronMass(0.), fL0_ep(0.) {
   for (G4int i=0; i<G4PhononPolarization::NUM_MODES; i++) {
     for (G4int j=0; j<KVBINS; j++) {
       for (G4int k=0; k<KVBINS; k++) {
@@ -190,6 +191,7 @@ G4LatticeLogical& G4LatticeLogical::operator=(const G4LatticeLogical& rhs) {
   fLOParallel = rhs.fLOParallel;
   fHoleSelfTrap = rhs.fHoleSelfTrap;
   fElectronPolaronMass = rhs.fElectronPolaronMass;
+  fL0_ep = rhs.fL0_ep;
   
   if (!rhs.fpPhononKin)   fpPhononKin = new G4CMPPhononKinematics(this);
   if (!rhs.fpPhononTable) fpPhononTable = new G4CMPPhononKinTable(fpPhononKin);
@@ -277,6 +279,8 @@ void G4LatticeLogical::Initialize(const G4String& newName) {
   // Compute charge scattering lengths from theoretical parameters
   if (fL0_e <= 0.) fL0_e = ComputeL0(fElectronMass, fAcDeform_e);
   if (fL0_h <= 0.) fL0_h = ComputeL0(fHoleMass, fAcDeform_h);
+  if (fL0_ep <= 0. && fElectronPolaronMass > 0.)
+    fL0_ep = ComputeL0(fElectronPolaronMass, fAcDeform_e);
 
   // Check for completeness of charge transport parameters
   CheckLatticeChargeParameters();
@@ -1281,6 +1285,8 @@ void G4LatticeLogical::Dump(std::ostream& os) const {
   if (fElectronPolaronMass > 0.)
     os << "polaronMass_e " << fElectronPolaronMass/mElectron
        << "\t# per m(electron)" << std::endl;
+  if (fL0_ep > 0.)
+    os << "l0_ep " << fL0_ep/um << " um" << std::endl;
 
   if (NumberOfLOModes() > 0) {
     os << "# Polar LO modes (Froehlich): energy, alpha_s, E vs. c-axis"

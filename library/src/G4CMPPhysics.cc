@@ -28,6 +28,7 @@
 // 20261202  I. Hernandez -- Add G4CMPBareToPolaron to bare e- and h+ (acts only
 //		in lattices with LO modes); G4CMPHolePolaronRest on h-polarons.
 // 20261202  I. Hernandez -- Add G4CMPLOPhononEmission to bare e- (polar lattices).
+// 20261202  I. Hernandez -- Electron polarons get TimeStepper and Luke scattering.
 
 #include "G4CMPPhysics.hh"
 #include "G4CMPBogoliubovQP.hh"
@@ -222,9 +223,11 @@ void G4CMPPhysics::ConstructProcess() {
   // Polar LO phonon emission by bare electrons (lattices with LO modes)
   AddG4CMPProcess(new G4CMPLOPhononEmission, edrift);
 
-  // Polarons: plumbing only, no scattering or formation processes yet
-  // NOTE: G4CMPTimeStepper treats any non-electron as a hole (sign, mass, L0)
+  // Electron polarons: acoustic (Luke) emission with the polaron mass and
+  // l0_ep, only above 1/2 m* vsound^2; ballistic below
   particle = G4CMPDriftElectronPolaron::Definition();
+  AddG4CMPProcess(tmStep, particle);
+  AddG4CMPProcess(luke, particle);
   AddG4CMPProcess(driftB, particle);
   AddG4CMPProcess(eLimit, particle);
 

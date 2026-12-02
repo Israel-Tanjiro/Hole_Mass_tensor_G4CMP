@@ -48,6 +48,7 @@
 // 20250508  G4CMP-480 -- Pass global phonon wavevector to CreatePhonon.
 // 20260212  G4CMP-581 -- Check for valid secondary, use Edep if null.
 // 20260608  Fix debug-file FatalException message copied from LatticeReader
+// 20261202  I. Hernandez -- Electron polarons: isotropic k = p/hbar, polaron mass, P = hbar k.
 
 #include "G4CMPLukeScattering.hh"
 #include "G4CMPConfigManager.hh"
@@ -149,6 +150,10 @@ G4VParticleChange* G4CMPLukeScattering::PostStepDoIt(const G4Track& aTrack,
     ktrk = GetLocalWaveVector(aTrack);
     mass = lat->GetHoleMass();
     Etrk = GetKineticEnergy(aTrack);
+  } else if (IsElectronPolaron()) {		// Isotropic, no valley
+    ktrk = GetLocalWaveVector(aTrack);
+    mass = GetElectronPolaronMass();
+    Etrk = GetKineticEnergy(aTrack);
   } else {
     G4Exception("G4CMPLukeScattering::PostStepDoIt", "Luke002",
                 EventMustBeAborted, "Unknown charge carrier");
@@ -239,7 +244,7 @@ G4VParticleChange* G4CMPLukeScattering::PostStepDoIt(const G4Track& aTrack,
     // Make sure energy is conserved
     Erecoil = Etrk - Ephonon;
 
-    if (IsHole()) {
+    if (IsHole() || IsElectronPolaron()) {
       precoil = k_recoil * hbarc;
     } else {
       // Rotating phonon wavevector out of valley frame into solid frame

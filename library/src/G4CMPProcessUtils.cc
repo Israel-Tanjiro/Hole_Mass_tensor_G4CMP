@@ -68,9 +68,11 @@
 //           rename to UpdateTouchableHandle.
 // 20261201  I. Hernandez -- Polarons: Is*Polaron(); wave vector, kinetic energy
 //		and recoil handled as holes (no valley).
+// 20261202  I. Hernandez -- Add GetElectronPolaronMass() (lattice value or particle default).
 
 #include "G4CMPProcessUtils.hh"
 #include "G4CMPDriftElectron.hh"
+#include "G4CMPDriftElectronPolaron.hh"
 #include "G4CMPDriftHole.hh"
 #include "G4CMPDriftTrackInfo.hh"
 #include "G4CMPGeometryUtils.hh"
@@ -204,6 +206,12 @@ G4bool G4CMPProcessUtils::IsHolePolaron() const {
 
 G4bool G4CMPProcessUtils::IsPolaron() const {
   return G4CMP::IsPolaron(currentTrack);
+}
+
+G4double G4CMPProcessUtils::GetElectronPolaronMass() const {
+  const G4double mp = theLattice ? theLattice->GetElectronPolaronMass() : 0.;
+  return (mp > 0.) ? mp
+    : G4CMPDriftElectronPolaron::Definition()->GetPDGMass()/c_squared;
 }
 
 

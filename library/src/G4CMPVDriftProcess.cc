@@ -22,6 +22,9 @@
 // 20201231  FillParticleChange() should also reset valley index if requested
 // 20230210  I. Ataee -- Change energy-momentum relation to relativistic in FillParticleChange
 // 20261201  I. Hernandez -- IsApplicable() also accepts polarons.
+// 20261202  I. Hernandez -- Polarons: kinetic energy from momentum in the cancellation-free
+//		form p^2/(sqrt(p^2+m^2)+m) (1e-7 relative error at 100 ueV
+//		otherwise); holes left as upstream.
 
 #include "G4CMPVDriftProcess.hh"
 #include "G4CMPConfigManager.hh"
@@ -99,7 +102,12 @@ G4CMPVDriftProcess::FillParticleChange(G4int ivalley, const G4ThreeVector& p) {
   } else {
     // Geant4 returns the mass in energy units, with the c_squared already included
     G4double massc2 = GetCurrentTrack()->GetDynamicParticle()->GetMass();
-    energy = sqrt(p.mag2() + massc2*massc2) - massc2;
+    if (IsPolaron()) {		// Stable at ueV energies
+      const G4double p2 = p.mag2();
+      energy = p2/(sqrt(p2 + massc2*massc2) + massc2);
+    } else {
+      energy = sqrt(p.mag2() + massc2*massc2) - massc2;
+    }
   }
   FillParticleChange(ivalley, energy, p);
 }

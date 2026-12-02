@@ -12,6 +12,7 @@
 // 20170913  Check for electric field; compute "rate" to get up to Vsound
 // 20170917  Add interface for threshold identification
 // 20240207  Replacing wave vector with speed to Emission calculations
+// 20261202  I. Hernandez -- Electron polarons: isotropic k = p/hbar, polaron mass, l0_ep.
 
 #include "G4CMPLukeEmissionRate.hh"
 #include "G4CMPGeometryUtils.hh"
@@ -28,7 +29,7 @@
 
 G4double G4CMPLukeEmissionRate::Rate(const G4Track& aTrack) const {
   // Sanity check -- IsApplicable() should protect against this
-  if (!G4CMP::IsChargeCarrier(aTrack)) {
+  if (!G4CMP::IsChargeCarrier(aTrack) && !G4CMP::IsElectronPolaron(aTrack)) {
     G4Exception("G4CMPLukeEmissionRate::Rate", "Luke001", EventMustBeAborted, 
 		("Invalid particle "+aTrack.GetDefinition()->GetParticleName()).c_str());
     return 0.;
@@ -52,6 +53,11 @@ G4double G4CMPLukeEmissionRate::Rate(const G4Track& aTrack) const {
     l0 = theLattice->GetHoleScatter();
     ktrk = GetLocalWaveVector(aTrack);
     mass = theLattice->GetHoleMass();
+  } else if (G4CMP::IsElectronPolaron(aTrack)) {	// Isotropic, no valley
+    l0 = theLattice->GetElectronPolaronScatter();
+    ktrk = GetLocalWaveVector(aTrack);
+    mass = GetElectronPolaronMass();
+    if (l0 <= 0.) return 0.;			// No polaron l0: no Luke
   }
   G4double kmag = ktrk.mag();
 
@@ -72,6 +78,8 @@ G4double G4CMPLukeEmissionRate::Threshold(G4double Eabove) const {
   G4double Esound = 0.; G4double mass = 0.;
   if (G4CMP::IsElectron(trk)) {
     mass = theLattice->GetElectronMass();
+  } else if (G4CMP::IsElectronPolaron(trk)) {
+    mass = GetElectronPolaronMass();
   } else {
     mass = theLattice->GetHoleMass();
   }
