@@ -23,6 +23,7 @@
 
 #include "globals.hh"
 #include "G4Box.hh"
+#include "G4CMPBareToPolaron.hh"
 #include "G4CMPConfigManager.hh"
 #include "G4CMPDriftElectron.hh"
 #include "G4CMPDriftElectronPolaron.hh"
@@ -81,7 +82,7 @@ namespace {
   struct Rec {
     G4int trackID, parentID, stepNo;
     G4String name, proc;
-    G4double length, preE, postE, niel, weight;
+    G4double length, preE, postE, niel, weight, dynMass;
     G4ThreeVector prePos, postPos, preDir;
     std::vector<Sec> secs;
   };
@@ -156,6 +157,7 @@ public:
     r.postE = step->GetPostStepPoint()->GetKineticEnergy();
     r.niel = step->GetNonIonizingEnergyDeposit();
     r.weight = trk->GetWeight();
+    r.dynMass = trk->GetDynamicParticle()->GetMass();
     r.prePos = step->GetPreStepPoint()->GetPosition();
     r.postPos = step->GetPostStepPoint()->GetPosition();
     r.preDir = step->GetPreStepPoint()->GetMomentumDirection();
@@ -240,13 +242,16 @@ void checkHoles(G4bool toPhonons, G4int nEvt) {
 // C: low-energy electrons
 
 void checkLowElectrons(G4int nEvt, G4double E0) {
-  const G4double mpc2 = G4CMPDriftElectronPolaron::Definition()->GetPDGMass();
+  const G4double mpc2 = 0.300*electron_mass_c2;	// Al2O3 polaronMass_e
   const G4double mec2 = 0.25*electron_mass_c2;
   const G4double p2 = E0*E0 + 2.*E0*mec2;			// Bare momentum^2
   const G4double Epol = p2/(std::sqrt(p2 + mpc2*mpc2) + mpc2);
 
-  G4int nGood = 0;
+  G4int nGood = 0, nMass = 0;
   G4double maxE = 0., maxDep = 0., maxDir = 0.;
+  for (const Rec& r: steps)	// Polaron tracks carry the lattice mass
+    if (r.name == "G4CMPDriftElectronPolaron" && r.stepNo == 1 &&
+	std::fabs(r.dynMass - mpc2) < 1e-12*mpc2) nMass++;
   for (const Rec& r: steps) {
     if (r.name != "G4CMPDriftElectron") continue;
     G4bool good = (r.stepNo == 1 && r.length == 0. &&
@@ -264,6 +269,7 @@ void checkLowElectrons(G4int nEvt, G4double E0) {
   check("C: E_pol = p^2/2m_p [meV]", maxE/meV_, 0., 1e-9*Epol/meV_);
   check("C: local deposit = E - E_pol [meV]", maxDep/meV_, 0., 1e-9*E0/meV_);
   check("C: direction kept", maxDir, 0., 1e-12);
+  expect("C: e-polaron dynamic mass = lattice polaronMass_e", nMass == nEvt);
   if (verbose>1)
     G4cout << "     C: E_bare " << E0/meV_ << " meV -> E_pol " << Epol/meV_
 	   << " meV (ratio " << Epol/E0 << ", m*/m_p = " << mec2/mpc2 << ")"
@@ -299,6 +305,21 @@ void checkHighElectrons(G4int nEvt) {
 	   << " primary e- converted (rest absorbed or limited)" << G4endl;
 }
 
+// Mass source: lattice polaronMass_e wins; particle mass only if unset
+
+void checkMassSource() {
+  G4LatticeLogical lat("massTest");
+  G4LatticePhysical phys(&lat);
+  G4CMPBareToPolaron proc;
+  proc.SetLattice(&phys);
+
+  check("mass: unset -> particle mass [MeV]", proc.PolaronMassC2()/MeV,
+	G4CMPDriftElectronPolaron::Definition()->GetPDGMass()/MeV, 1e-15);
+  lat.SetElectronPolaronMass(0.31*electron_mass_c2/c_squared);
+  check("mass: lattice 0.31 m_e [MeV]", proc.PolaronMassC2()/MeV,
+	0.31*electron_mass_c2/MeV, 1e-15);
+}
+
 int main(int argc, char* argv[]) {
   for (G4int i=1; i<argc; i++) {
     G4String arg = argv[i];
@@ -330,6 +351,8 @@ int main(int argc, char* argv[]) {
   const G4int nD = 3;
   runEvents(rm, G4CMPDriftElectron::Definition(), 9.*eV, nD);
   checkHighElectrons(nD);
+
+  checkMassSource();
 
   delete rm;
   G4cout << "testBareToPolaron: " << nfail << " failures" << G4endl;

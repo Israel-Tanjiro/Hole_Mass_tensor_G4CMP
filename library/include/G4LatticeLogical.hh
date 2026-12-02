@@ -51,6 +51,7 @@
 //		(no valleys; principal axes along lattice axes).
 // 20261201  I. Hernandez -- Add polar LO phonon modes (Froehlich coupling).
 // 20261202  I. Hernandez -- Add hole self-trapping energy (holeSelfTrap).
+// 20261202  I. Hernandez -- Add electron polaron mass (polaronMass_e).
 
 #ifndef G4LatticeLogical_h
 #define G4LatticeLogical_h
@@ -325,6 +326,10 @@ public:
     return (i>=0 && i<GetNIVDeform()) ? fIVEnergy[i] : 0.;
   }
 
+  // Electron (large) polaron mass; 0 if not set (particle default used)
+  void SetElectronPolaronMass(G4double mp) { fElectronPolaronMass = mp; }
+  G4double GetElectronPolaronMass() const { return fElectronPolaronMass; }
+
   // Hole self-trapping (small polaron) energy released at trapping
   void SetHoleSelfTrapEnergy(G4double e) { fHoleSelfTrap = e; }
   G4double GetHoleSelfTrapEnergy() const { return fHoleSelfTrap; }
@@ -454,6 +459,7 @@ private:
   std::vector<G4double> fLOAlpha;	// Froehlich couplings alpha_s
   std::vector<G4bool>   fLOParallel;	// true: E || c, false: E perp c
   G4double fHoleSelfTrap;		// Hole self-trapping energy
+  G4double fElectronPolaronMass;	// Electron polaron mass (0 = unset)
 };
 
 // Write lattice structure to output stream

@@ -8,6 +8,7 @@
 ///	See header for the physics and energy bookkeeping.
 //
 // 20261202  I. Hernandez -- New process (piece 4 of the polaron chain).
+// 20261202  I. Hernandez -- Polaron mass from lattice 'polaronMass_e'.
 
 #include "G4CMPBareToPolaron.hh"
 #include "G4CMPConfigManager.hh"
@@ -20,6 +21,7 @@
 #include "G4ExceptionSeverity.hh"
 #include "G4LatticeManager.hh"
 #include "G4LatticePhysical.hh"
+#include "G4PhysicalConstants.hh"
 #include "G4Step.hh"
 #include "G4SystemOfUnits.hh"
 #include "G4Track.hh"
@@ -127,7 +129,8 @@ void G4CMPBareToPolaron::ConvertElectron(const G4Track& aTrack) {
 
   const G4double Ebare = GetKineticEnergy(aTrack);
   const G4ThreeVector p = aTrack.GetMomentum();	// Isotropic Gamma: hbar k
-  G4double Epol = PolaronEnergy(p.mag(), pd->GetPDGMass());
+  const G4double mpc2 = PolaronMassC2();
+  G4double Epol = PolaronEnergy(p.mag(), mpc2);
   G4double dE = Ebare - Epol;
 
   if (dE < 0.) {			// Polaron lighter than band: conserve E
@@ -145,8 +148,16 @@ void G4CMPBareToPolaron::ConvertElectron(const G4Track& aTrack) {
 	   << G4endl;
   }
 
-  AddPolaron(aTrack, pd, p.unit(), Epol);
+  AddPolaron(aTrack, pd, p.unit(), Epol, mpc2);
   if (dE > 0.) aParticleChange.ProposeNonIonizingEnergyDeposit(dE);
+}
+
+// Electron polaron mass (times c^2): lattice value, else particle default
+
+G4double G4CMPBareToPolaron::PolaronMassC2() const {
+  const G4double mp = theLattice ? theLattice->GetElectronPolaronMass() : 0.;
+  return (mp > 0.) ? mp*c_squared
+    : G4CMPDriftElectronPolaron::Definition()->GetPDGMass();
 }
 
 // Hole: self-trapped polaron at rest; kinetic + self-trapping energy to
@@ -190,8 +201,10 @@ void G4CMPBareToPolaron::ConvertHole(const G4Track& aTrack) {
 
 void G4CMPBareToPolaron::AddPolaron(const G4Track& parent,
 				    G4ParticleDefinition* pd,
-				    const G4ThreeVector& dir, G4double ekin) {
+				    const G4ThreeVector& dir, G4double ekin,
+				    G4double massc2) {
   G4DynamicParticle* dp = new G4DynamicParticle(pd, dir, ekin);
+  if (massc2 > 0.) dp->SetMass(massc2);		// Lattice polaron mass
   G4Track* sec = new G4Track(dp, parent.GetGlobalTime(), parent.GetPosition());
   sec->SetWeight(parent.GetWeight());
   sec->SetTouchableHandle(parent.GetTouchableHandle());

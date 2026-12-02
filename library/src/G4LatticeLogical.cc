@@ -68,6 +68,7 @@
 //		and hole P/V/K/Ekin maps mirroring the electron ones.
 // 20261201  I. Hernandez -- Add polar LO modes (loMode) for Froehlich rate.
 // 20261202  I. Hernandez -- Add hole self-trapping energy (holeSelfTrap).
+// 20261202  I. Hernandez -- Add electron polaron mass (polaronMass_e).
 
 #include "G4LatticeLogical.hh"
 #include "G4CMPPhononKinematics.hh"	// **** THIS BREAKS G4 PORTING ****
@@ -100,7 +101,8 @@ G4LatticeLogical::G4LatticeLogical(const G4String& name)
     fAlpha(0.), fAcDeform_e(0.), fAcDeform_h(0.),
     fIVQuadField(0.), fIVQuadRate(0.), fIVQuadExponent(0.),
     fIVLinExponent(0.), fIVLinRate0(0.), fIVLinRate1(0.),
-    fIVModel(G4CMPConfigManager::GetIVRateModel()), fHoleSelfTrap(0.) {
+    fIVModel(G4CMPConfigManager::GetIVRateModel()), fHoleSelfTrap(0.),
+    fElectronPolaronMass(0.) {
   for (G4int i=0; i<G4PhononPolarization::NUM_MODES; i++) {
     for (G4int j=0; j<KVBINS; j++) {
       for (G4int k=0; k<KVBINS; k++) {
@@ -186,6 +188,7 @@ G4LatticeLogical& G4LatticeLogical::operator=(const G4LatticeLogical& rhs) {
   fLOAlpha = rhs.fLOAlpha;
   fLOParallel = rhs.fLOParallel;
   fHoleSelfTrap = rhs.fHoleSelfTrap;
+  fElectronPolaronMass = rhs.fElectronPolaronMass;
   
   if (!rhs.fpPhononKin)   fpPhononKin = new G4CMPPhononKinematics(this);
   if (!rhs.fpPhononTable) fpPhononTable = new G4CMPPhononKinTable(fpPhononKin);
@@ -1274,6 +1277,9 @@ void G4LatticeLogical::Dump(std::ostream& os) const {
 
   if (fHoleSelfTrap > 0.)
     os << "holeSelfTrap " << fHoleSelfTrap/eV << " eV" << std::endl;
+  if (fElectronPolaronMass > 0.)
+    os << "polaronMass_e " << fElectronPolaronMass/mElectron
+       << "\t# per m(electron)" << std::endl;
 
   if (NumberOfLOModes() > 0) {
     os << "# Polar LO modes (Froehlich): energy, alpha_s, E vs. c-axis"

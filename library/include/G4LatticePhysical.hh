@@ -216,6 +216,7 @@ public:
   G4bool HasHoleMassTensor() const { return fLattice->HasHoleMassTensor(); }
 
   G4double GetHoleSelfTrapEnergy() const { return fLattice->GetHoleSelfTrapEnergy(); }
+  G4double GetElectronPolaronMass() const { return fLattice->GetElectronPolaronMass(); }
 
   // Polar LO modes (Froehlich coupling)
   G4int NumberOfLOModes() const { return fLattice->NumberOfLOModes(); }

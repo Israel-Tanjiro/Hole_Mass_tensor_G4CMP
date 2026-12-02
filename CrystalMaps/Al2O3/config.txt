@@ -40,8 +40,9 @@ hmass_tensor 6.3 6.3 0.36	# m_perp m_perp m_par(c), per m(electron)
 # (Krupka et al. 1999, whispering-gallery modes; citation to confirm).
 # Scalar = sqrt(eps_perp*eps_par), the in-plane effective value
 epsilon 10.26
-# Electron polaron mass 0.300 m0 is not a lattice parameter (particle mass;
-# see docs/DECISIONS.md).
+# Electron (large) polaron mass: 0.25 (1 + alpha_eff/6) = 0.300 m0, Heinz et
+# al., PRL 90, 247401.  Systematic range 0.29-0.32: edit this value.
+polaronMass_e 0.300	# per m(electron)
 # Hole small-polaron self-trapping energy, released (as phonons) when the
 # hole self-traps at creation.  CITATION NEEDED.
 holeSelfTrap 0.77 eV

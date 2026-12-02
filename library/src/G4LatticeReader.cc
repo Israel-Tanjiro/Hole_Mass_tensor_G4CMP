@@ -40,7 +40,7 @@
 // 20251116  M. Kelsey -- Replace G4String functions with G4StrUtil, for G4 v11
 // 20261201  I. Hernandez -- Add 'hmass_tensor' (diagonal hole mass tensor).
 // 20261201  I. Hernandez -- Add 'loMode <E> <unit> <alpha> par|perp'.
-// 20261202  I. Hernandez -- Add 'holeSelfTrap <E> <unit>'.
+// 20261202  I. Hernandez -- Add 'holeSelfTrap <E> <unit>', 'polaronMass_e <m/m_e>'.
 
 #include "G4LatticeReader.hh"
 #include "G4CMPConfigManager.hh"
@@ -221,6 +221,7 @@ G4bool G4LatticeReader::ProcessValue(const G4String& name) {
   else if (name == "acdeform_e") pLattice->SetElectronAcousticDeform(fValue*ProcessUnits("Energy"));
   else if (name == "acdeform_h") pLattice->SetHoleAcousticDeform(fValue*ProcessUnits("Energy"));
   else if (name == "holeselftrap") pLattice->SetHoleSelfTrapEnergy(fValue*ProcessUnits("Energy"));
+  else if (name == "polaronmass_e") pLattice->SetElectronPolaronMass(fValue*mElectron);
   else if (name == "ivquadfield")   pLattice->SetIVQuadField(fValue*ProcessUnits("Electric field"));
   else if (name == "ivquadrate")    pLattice->SetIVQuadRate(fValue*ProcessUnits("Frequency"));
   else if (name == "ivquadpower")   pLattice->SetIVQuadExponent(fValue);

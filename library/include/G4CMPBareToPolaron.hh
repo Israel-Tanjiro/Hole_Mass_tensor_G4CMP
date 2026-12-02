@@ -12,7 +12,8 @@
 ///
 /// Electron: converts when its kinetic energy drops below the lowest LO
 ///   energy (end of the LO cascade).  The momentum p is kept; the polaron
-///   (G4CMPDriftElectronPolaron, mass m_p) gets E' = p^2/2m_p (relativistic
+///   (G4CMPDriftElectronPolaron, mass m_p from lattice 'polaronMass_e', else
+///   the particle mass) gets E' = p^2/2m_p (relativistic
 ///   form), and E_bare - E' (> 0, since m_p > m*) is deposited locally as
 ///   non-ionizing energy.  No binding-energy subtraction (weak-coupling
 ///   self-energy is a band shift).  Valid for an isotropic Gamma valley.
@@ -24,6 +25,7 @@
 ///   is false.
 //
 // 20261202  I. Hernandez -- New process (piece 4 of the polaron chain).
+// 20261202  I. Hernandez -- Polaron mass from lattice 'polaronMass_e'.
 
 #ifndef G4CMPBareToPolaron_hh
 #define G4CMPBareToPolaron_hh 1
@@ -59,6 +61,9 @@ public:
   // Polaron kinetic energy for momentum magnitude p (relativistic)
   static G4double PolaronEnergy(G4double pmag, G4double massc2);
 
+  // Electron polaron m c^2: lattice 'polaronMass_e', else particle mass
+  G4double PolaronMassC2() const;
+
 protected:
   virtual G4double GetMeanFreePath(const G4Track&, G4double,
 				   G4ForceCondition* condition);
@@ -69,7 +74,7 @@ protected:
 
   // Add secondary at parent position/time with parent weight
   void AddPolaron(const G4Track& parent, G4ParticleDefinition* pd,
-		  const G4ThreeVector& dir, G4double ekin);
+		  const G4ThreeVector& dir, G4double ekin, G4double massc2=0.);
 
 private:
   G4CMPEnergyPartition* partitioner;
