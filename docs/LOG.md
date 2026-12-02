@@ -124,5 +124,8 @@ One entry per working session or overnight run: date, who, what changed, tests, 
 - New G4CMPPolaronRecombination (subtype 325) on e-polarons; config polaronMaxTime; G4CMPCoulombField: Rho(), DistanceToCapture(), true field down to r_cap/2.
 - Found and fixed during testing: (1) capture bound used the c-axis extent (1.89 nm) in-plane (1.71 nm), polaron entered the held-field region: +80 ueV per capture; (2) grazing approach: Zeno steps (3.7 M steps); (3) Geant4 path-length integration through a turning point (p -> 0): 1.6 ueV, fixed with a 1% energy step limit. Test bug found: PreUserTrackingAction runs again when a track resumes after Luke secondaries (registered the hole twice).
 - tests/testPolaronRecombination (new): C1 head-on capture, release = Egap - E_ST + KE0 + U0 to 1e-3 ueV of 8.33 eV, U(capture) -82.4 meV, drift 4e-9 ueV; C2 Luke on, 20/20 captured, Luke + release = E0 per event; C3 repulsive (b = 0.3 um) no capture, deposit = KE0 + U0 to 6e-5 ueV; C4 circular orbit at 10 um (7 ueV), time limit 200 ns -> one bound pair, -e registered, radius constant to 5e-11.
-- All nine polaron tests 0 failures on Geant4 10.7.4 and 11.3.2; testHVtransform 53; Ge/Si examples bit-identical.
+- All nine polaron tests 0 failures on Geant4 10.7.4 and 11.3.2; testHVtransform 53; Ge/Si examples bit-identical.- Mac (10.7.4): all nine polaron tests 0 failures (Israel), f883f00c.
+
+## 2026-12-03 (night run, started 2026-12-02 16:10) - thesis verification figures
+- Branch night/2026-12-03 off polaron-v10-07 (f883f00c). docs/NEXT.md replaced by Israel's task list (verification figures H1-H2, P1-P4, S1-S3). Rules: only these tasks, no physics changes, disagreements logged and the task stopped, no push.
 
