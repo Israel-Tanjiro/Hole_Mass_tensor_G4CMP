@@ -37,6 +37,7 @@
 // 20220921  G4CMP-319 -- Add utilities for thermal (Maxwellian) distributions
 //		Also, add long missing accessors for Miller orientation
 // 20250905  G4CMP-500 -- Removing non-fundamental superconductor parameters
+// 20261201  I. Hernandez -- Add hole mass tensor accessors and hole maps.
 //              from logical lattice and making them physical lattice members
 
 #ifndef G4LatticePhysical_h
@@ -121,6 +122,19 @@ public:
   G4double MapPtoEkin(G4int ivalley, const G4ThreeVector& p_e) const;
   G4double MapV_elToEkin(G4int ivalley, const G4ThreeVector& v_e) const;
 
+  // Hole equivalents (single band, diagonal tensor in lattice frame)
+  // NOTE:  p or v vector must be in local (G4VSolid) coordinate system
+  G4ThreeVector MapPtoV_hole(const G4ThreeVector& p_h) const;
+  G4ThreeVector MapV_holeToP(const G4ThreeVector& v_h) const;
+  G4ThreeVector MapP_QToP_hole(const G4ThreeVector& P_Q) const;
+  G4ThreeVector MapPToP_Q_hole(const G4ThreeVector& P) const;
+  G4ThreeVector MapV_holeToK(const G4ThreeVector& v_h) const;
+  G4ThreeVector MapPtoK_hole(const G4ThreeVector& p_h) const;
+  G4ThreeVector MapKtoP_hole(const G4ThreeVector& k) const;
+  G4ThreeVector MapEkintoP_hole(const G4ThreeVector& pdir, G4double Ekin) const;
+  G4double MapPtoEkin_hole(const G4ThreeVector& p_h) const;
+  G4double MapV_holeToEkin(const G4ThreeVector& v_h) const;
+
 public:  
   const G4LatticeLogical* GetLattice() const { return fLattice; }
 
@@ -179,15 +193,26 @@ public:
   G4double GetElectronMass() const { return fLattice->GetElectronMass(); }
   G4double GetElectronDOSMass() const { return fLattice->GetElectronDOSMass(); }
   G4double GetElectronEffectiveMass(G4int iv, const G4ThreeVector& p) const;
+  G4double GetHoleEffectiveMass(const G4ThreeVector& p) const;
   G4ThreeVector RotateToValley(G4int iv, const G4ThreeVector& v) const;
   G4ThreeVector RotateFromValley(G4int iv, const G4ThreeVector& v) const;
   G4ThreeVector EllipsoidalToSphericalTranformation(G4int iv, const G4ThreeVector& v) const;
   G4ThreeVector SphericalToEllipsoidalTranformation(G4int iv, const G4ThreeVector& v) const;
+  // Hole Herring-Vogt frame is the lattice frame: input local, output lattice
+  // (and the reverse), matching the electron functions above
+  G4ThreeVector HoleEllipsoidalToSpherical(const G4ThreeVector& v) const;
+  G4ThreeVector HoleSphericalToEllipsoidal(const G4ThreeVector& v) const;
 
   const G4RotationMatrix& GetMassTensor() const { return fLattice->GetMassTensor(); }
   const G4RotationMatrix& GetMInvTensor() const { return fLattice->GetMInvTensor(); }
   const G4RotationMatrix& GetSqrtTensor() const { return fLattice->GetSqrtTensor(); }
   const G4RotationMatrix& GetSqrtInvTensor() const { return fLattice->GetSqrtInvTensor(); }
+
+  const G4RotationMatrix& GetHoleMassTensor() const { return fLattice->GetHoleMassTensor(); }
+  const G4RotationMatrix& GetHoleMInvTensor() const { return fLattice->GetHoleMInvTensor(); }
+  const G4RotationMatrix& GetHoleSqrtTensor() const { return fLattice->GetHoleSqrtTensor(); }
+  const G4RotationMatrix& GetHoleSqrtInvTensor() const { return fLattice->GetHoleSqrtInvTensor(); }
+  G4bool HasHoleMassTensor() const { return fLattice->HasHoleMassTensor(); }
 
   // Electrons are biased to move along energy minima in momentum space
   size_t NumberOfValleys() const { return fLattice->NumberOfValleys(); }

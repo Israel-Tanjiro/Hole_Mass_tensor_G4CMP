@@ -47,6 +47,8 @@
 //              lattice info
 // 20260617  G4CMP-633 -- Cross-check that sufficient charge parameters are set
 // 20260618  G4CMP-637 -- Move calculation of L0 from acDeform out of Manager.
+// 20261201  I. Hernandez -- Add diagonal hole mass tensor and hole maps
+//		(no valleys; principal axes along lattice axes).
 
 #ifndef G4LatticeLogical_h
 #define G4LatticeLogical_h
@@ -118,6 +120,23 @@ public:
   G4double MapPtoEkin(G4int ivalley, const G4ThreeVector& p_e) const;
   G4double MapP_QtoEkin(G4int ivalley, const G4ThreeVector& p_e) const;
   G4double MapV_elToEkin(G4int ivalley, const G4ThreeVector& v_e) const;
+
+  // Hole equivalents of the electron maps above: a single band at Gamma,
+  // diagonal mass tensor with principal axes along the lattice axes.
+  // Same convention as electrons: p is the kinetic momentum (v = p/m_h,
+  // m_h the conductivity mass), P_Q = M.p/m_h is the crystal momentum.
+  // NOTE:  Input vectors must be in the lattice frame
+  G4ThreeVector MapPtoV_hole(const G4ThreeVector& p_h) const;
+  G4ThreeVector MapV_holeToP(const G4ThreeVector& v_h) const;
+  G4ThreeVector MapP_QToP_hole(const G4ThreeVector& P_Q) const;
+  G4ThreeVector MapPToP_Q_hole(const G4ThreeVector& P) const;
+  G4ThreeVector MapV_holeToK(const G4ThreeVector& v_h) const;
+  G4ThreeVector MapPtoK_hole(const G4ThreeVector& p_h) const;
+  G4ThreeVector MapKtoP_hole(const G4ThreeVector& k) const;
+  G4ThreeVector MapEkintoP_hole(const G4ThreeVector& pdir, G4double Ekin) const;
+  G4double MapPtoEkin_hole(const G4ThreeVector& p_h) const;
+  G4double MapP_QtoEkin_hole(const G4ThreeVector& P_Q) const;
+  G4double MapV_holeToEkin(const G4ThreeVector& v_h) const;
 
   // Configure crystal symmetry group and lattice spacing/angles
   void SetCrystal(G4CMPCrystalGroup::Bravais group, G4double a, G4double b,
@@ -194,7 +213,8 @@ public:
   void SetSoundSpeed(G4double v) { fVSound = v; }
   void SetTransverseSoundSpeed(G4double v) { fVTrans = v; }
   void SetHoleScatter(G4double l0) { fL0_h = l0; }
-  void SetHoleMass(G4double hmass) { fHoleMass = hmass; }
+  void SetHoleMass(G4double hmass);		// Isotropic tensor
+  void SetHoleMassTensor(G4double mXX, G4double mYY, G4double mZZ);
   void SetElectronScatter(G4double l0) { fL0_e = l0; }
   void SetMassTensor(const G4RotationMatrix& etens);
   void SetMassTensor(G4double mXX, G4double mYY, G4double mZZ);
@@ -214,13 +234,24 @@ public:
   const G4RotationMatrix& GetSqrtTensor() const { return fMassRatioSqrt; }
   const G4RotationMatrix& GetSqrtInvTensor() const { return fMInvRatioSqrt; }
 
+  // Hole mass tensor (diagonal, lattice frame); GetHoleMass() returns the
+  // conductivity mass 3/(1/mxx+1/myy+1/mzz)
+  const G4RotationMatrix& GetHoleMassTensor() const { return fHoleMassTensor; }
+  const G4RotationMatrix& GetHoleMInvTensor() const { return fHoleMassInverse; }
+  const G4RotationMatrix& GetHoleSqrtTensor() const { return fHoleMassRatioSqrt; }
+  const G4RotationMatrix& GetHoleSqrtInvTensor() const { return fHoleMInvRatioSqrt; }
+  G4bool HasHoleMassTensor() const;	// True if tensor is not isotropic
+
   // Compute "effective mass" for electron to preserve E/p relationship
   G4double GetElectronEffectiveMass(G4int iv, const G4ThreeVector& p) const;
+  G4double GetHoleEffectiveMass(const G4ThreeVector& p) const;
     
   G4ThreeVector RotateToValley(G4int iv, const G4ThreeVector& v) const;
   G4ThreeVector RotateFromValley(G4int iv, const G4ThreeVector& v) const;
   G4ThreeVector EllipsoidalToSphericalTranformation(G4int iv, const G4ThreeVector& v) const;
   G4ThreeVector SphericalToEllipsoidalTranformation(G4int iv, const G4ThreeVector& v) const;
+  G4ThreeVector HoleEllipsoidalToSpherical(const G4ThreeVector& v) const;
+  G4ThreeVector HoleSphericalToEllipsoidal(const G4ThreeVector& v) const;
 
   // Transform for drifting-electron valleys in momentum space
   void AddValley(const G4RotationMatrix& valley);
@@ -297,6 +328,7 @@ private:
   void FillElasticity();	// Unpack reduced Cij into full Cijlk
   void FillMaps();	// Populate lookup tables using kinematics calculator
   void FillMassInfo();	// Called from SetMassTensor() to compute derived forms
+  void FillHoleMassInfo();	// Same for SetHoleMassTensor()
 
   // Get theta, phi bins and offsets for interpolation
   G4bool FindLookupBins(const G4ThreeVector& k, G4int& iTheta, G4int& iPhi,
@@ -373,6 +405,10 @@ private:
   G4RotationMatrix fMassInverse; // Inverse electron mass tensor (convenience)
   G4RotationMatrix fMassRatioSqrt;       // SQRT of tensor/scalar ratio
   G4RotationMatrix fMInvRatioSqrt;       // SQRT of scalar/tensor ratio
+  G4RotationMatrix fHoleMassTensor;	 // Diagonal hole mass tensor
+  G4RotationMatrix fHoleMassInverse;	 // Inverse hole mass tensor
+  G4RotationMatrix fHoleMassRatioSqrt;	 // SQRT of tensor/scalar ratio
+  G4RotationMatrix fHoleMInvRatioSqrt;	 // SQRT of scalar/tensor ratio
   std::vector<G4RotationMatrix> fValley; // Electron transport directions
   std::vector<G4RotationMatrix> fValleyInv;
   std::vector<G4ThreeVector> fValleyAxis;

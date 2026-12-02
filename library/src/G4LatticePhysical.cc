@@ -29,6 +29,7 @@
 // 20250507  G4CMP-480 -- Swap rotation matrix for local<-->lattice transforms.
 // 20250905  G4CMP-500 -- Remove non-fundamental superconductor parameters
 // 20260131  G4CMP-572 -- Restore behaviour from G4CMP-480, lost by G4CMP-500.
+// 20261201  I. Hernandez -- Add hole maps (rotate local <-> lattice).
 
 #include "G4LatticePhysical.hh"
 #include "G4CMPConfigManager.hh"
@@ -467,6 +468,94 @@ SphericalToEllipsoidalTranformation(G4int iv, const G4ThreeVector& v) const {
 #endif
 
   tempvec() = fLattice->SphericalToEllipsoidalTranformation(iv, v);
+  return RotateToSolid(tempvec());
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
+// Hole maps: rotate local -> lattice, apply map, rotate back
+
+G4ThreeVector
+G4LatticePhysical::MapPtoV_hole(const G4ThreeVector& p_h) const {
+  RotateToLattice(tempvec()=p_h);
+  tempvec() = fLattice->MapPtoV_hole(tempvec());
+  return RotateToSolid(tempvec());
+}
+
+G4ThreeVector
+G4LatticePhysical::MapV_holeToP(const G4ThreeVector& v_h) const {
+  RotateToLattice(tempvec()=v_h);
+  tempvec() = fLattice->MapV_holeToP(tempvec());
+  return RotateToSolid(tempvec());
+}
+
+G4ThreeVector
+G4LatticePhysical::MapP_QToP_hole(const G4ThreeVector& P_Q) const {
+  RotateToLattice(tempvec()=P_Q);
+  tempvec() = fLattice->MapP_QToP_hole(tempvec());
+  return RotateToSolid(tempvec());
+}
+
+G4ThreeVector
+G4LatticePhysical::MapPToP_Q_hole(const G4ThreeVector& P) const {
+  RotateToLattice(tempvec()=P);
+  tempvec() = fLattice->MapPToP_Q_hole(tempvec());
+  return RotateToSolid(tempvec());
+}
+
+G4ThreeVector
+G4LatticePhysical::MapV_holeToK(const G4ThreeVector& v_h) const {
+  RotateToLattice(tempvec()=v_h);
+  tempvec() = fLattice->MapV_holeToK(tempvec());
+  return RotateToSolid(tempvec());
+}
+
+G4ThreeVector
+G4LatticePhysical::MapPtoK_hole(const G4ThreeVector& p_h) const {
+  RotateToLattice(tempvec()=p_h);
+  tempvec() = fLattice->MapPtoK_hole(tempvec());
+  return RotateToSolid(tempvec());
+}
+
+G4ThreeVector
+G4LatticePhysical::MapKtoP_hole(const G4ThreeVector& k) const {
+  RotateToLattice(tempvec()=k);
+  tempvec() = fLattice->MapKtoP_hole(tempvec());
+  return RotateToSolid(tempvec());
+}
+
+G4ThreeVector
+G4LatticePhysical::MapEkintoP_hole(const G4ThreeVector& pdir,
+				   G4double Ekin) const {
+  RotateToLattice(tempvec()=pdir);
+  tempvec() = fLattice->MapEkintoP_hole(tempvec(), Ekin);
+  return RotateToSolid(tempvec());
+}
+
+G4double G4LatticePhysical::MapPtoEkin_hole(const G4ThreeVector& p_h) const {
+  RotateToLattice(tempvec()=p_h);
+  return fLattice->MapPtoEkin_hole(tempvec());
+}
+
+G4double G4LatticePhysical::MapV_holeToEkin(const G4ThreeVector& v_h) const {
+  RotateToLattice(tempvec()=v_h);
+  return fLattice->MapV_holeToEkin(tempvec());
+}
+
+G4double G4LatticePhysical::GetHoleEffectiveMass(const G4ThreeVector& p) const {
+  RotateToLattice(tempvec()=p);
+  return fLattice->GetHoleEffectiveMass(tempvec());
+}
+
+G4ThreeVector
+G4LatticePhysical::HoleEllipsoidalToSpherical(const G4ThreeVector& v) const {
+  RotateToLattice(tempvec()=v);
+  return fLattice->HoleEllipsoidalToSpherical(tempvec());
+}
+
+G4ThreeVector
+G4LatticePhysical::HoleSphericalToEllipsoidal(const G4ThreeVector& v) const {
+  tempvec() = fLattice->HoleSphericalToEllipsoidal(v);
   return RotateToSolid(tempvec());
 }
 

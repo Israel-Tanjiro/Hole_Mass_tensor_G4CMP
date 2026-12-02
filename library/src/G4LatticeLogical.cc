@@ -64,6 +64,8 @@
 // 20260618  G4CMP-637 -- Move calculation of L0 from acDeform out of Manager.
 // 20260618  E. Michaud -- If ValleyDir 0 0 0, then AddValley Identity Matrix
 // 20260810  G4CMP-654 -- Avoid FatalException error if no charge transport.
+// 20261201  I. Hernandez -- Add diagonal hole mass tensor (hmass_tensor)
+//		and hole P/V/K/Ekin maps mirroring the electron ones.
 
 #include "G4LatticeLogical.hh"
 #include "G4CMPPhononKinematics.hh"	// **** THIS BREAKS G4 PORTING ****
@@ -92,6 +94,7 @@ G4LatticeLogical::G4LatticeLogical(const G4String& name)
     fBandGap(0.), fPairEnergy(0.), fFanoFactor(1.),
     fMassTensor(G4Rep3x3(mElectron,0.,0.,0.,mElectron,0.,0.,0.,mElectron)),
     fMassInverse(G4Rep3x3(1/mElectron,0.,0.,0.,1/mElectron,0.,0.,0.,1/mElectron)),
+    fHoleMassTensor(G4Rep3x3(mElectron,0.,0.,0.,mElectron,0.,0.,0.,mElectron)),
     fAlpha(0.), fAcDeform_e(0.), fAcDeform_h(0.),
     fIVQuadField(0.), fIVQuadRate(0.), fIVQuadExponent(0.),
     fIVLinExponent(0.), fIVLinRate0(0.), fIVLinRate1(0.),
@@ -103,6 +106,8 @@ G4LatticeLogical::G4LatticeLogical(const G4String& name)
       }
     }
   }
+
+  FillHoleMassInfo();		// Isotropic free-electron mass by default
 }
 
 G4LatticeLogical::~G4LatticeLogical() {
@@ -156,6 +161,10 @@ G4LatticeLogical& G4LatticeLogical::operator=(const G4LatticeLogical& rhs) {
   fMassInverse = rhs.fMassInverse;
   fMassRatioSqrt = rhs.fMassRatioSqrt;
   fMInvRatioSqrt = rhs.fMInvRatioSqrt;
+  fHoleMassTensor = rhs.fHoleMassTensor;
+  fHoleMassInverse = rhs.fHoleMassInverse;
+  fHoleMassRatioSqrt = rhs.fHoleMassRatioSqrt;
+  fHoleMInvRatioSqrt = rhs.fHoleMInvRatioSqrt;
   fValley = rhs.fValley;
   fValleyInv = rhs.fValleyInv;
   fValleyAxis = rhs.fValleyAxis;
@@ -673,6 +682,137 @@ G4LatticeLogical::GetElectronEffectiveMass(G4int iv,
   return (p.mag2()-Ekin*Ekin)/(2.*Ekin*c_squared);	// Relativistic
 }
 
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
+// Hole kinematics: single band at Gamma, diagonal mass tensor M_h with
+// principal axes along the lattice axes.  Same conventions as the electron
+// maps above, with the valley rotation replaced by the identity and the
+// scalar electron mass replaced by the hole conductivity mass m_h:
+//   p   = kinetic ("transport") momentum, v = p c^2/(E + m_h c^2)
+//   P_Q = M_h.p/m_h = crystal momentum (hbar k)
+//   E   = sqrt(<p|M_h/m_h|p> + (m_h c^2)^2) - m_h c^2  (= 1/2 v.M_h.v)
+// For an isotropic tensor these reduce exactly to free-particle kinematics
+// with mass m_h.
+
+G4ThreeVector
+G4LatticeLogical::MapPtoV_hole(const G4ThreeVector& p_h) const {
+#ifdef G4CMP_DEBUG
+  if (verboseLevel>1)
+    G4cout << "G4LatticeLogical::MapPtoV_hole " << p_h << G4endl;
+#endif
+
+  return p_h*c_light/(MapPtoEkin_hole(p_h) + GetHoleMass()*c_squared);
+}
+
+G4ThreeVector
+G4LatticeLogical::MapV_holeToP(const G4ThreeVector& v_h) const {
+#ifdef G4CMP_DEBUG
+  if (verboseLevel>1)
+    G4cout << "G4LatticeLogical::MapV_holeToP " << v_h << G4endl;
+#endif
+
+  G4double bandV = (fHoleMassTensor.xx()*v_h.x()*v_h.x() +
+		    fHoleMassTensor.yy()*v_h.y()*v_h.y() +
+		    fHoleMassTensor.zz()*v_h.z()*v_h.z());
+  G4double gamma = 1./sqrt(1.-bandV/(GetHoleMass()*c_squared));
+
+  return gamma*GetHoleMass()*c_light*v_h;
+}
+
+G4ThreeVector
+G4LatticeLogical::MapPToP_Q_hole(const G4ThreeVector& P) const {
+  return GetHoleMassTensor()*(P/GetHoleMass());
+}
+
+G4ThreeVector
+G4LatticeLogical::MapP_QToP_hole(const G4ThreeVector& P_Q) const {
+  return GetHoleMInvTensor()*(P_Q*GetHoleMass());
+}
+
+G4ThreeVector
+G4LatticeLogical::MapPtoK_hole(const G4ThreeVector& p_h) const {
+  return MapPToP_Q_hole(p_h)/hbarc;
+}
+
+G4ThreeVector
+G4LatticeLogical::MapKtoP_hole(const G4ThreeVector& k) const {
+  return MapP_QToP_hole(k*hbarc);
+}
+
+G4ThreeVector
+G4LatticeLogical::MapV_holeToK(const G4ThreeVector& v_h) const {
+  return MapPtoK_hole(MapV_holeToP(v_h));
+}
+
+G4ThreeVector
+G4LatticeLogical::MapEkintoP_hole(const G4ThreeVector& pdir,
+				  G4double Ekin) const {
+#ifdef G4CMP_DEBUG
+  if (verboseLevel>1)
+    G4cout << "G4LatticeLogical::MapEkintoP_hole " << pdir << " " << Ekin
+	   << G4endl;
+#endif
+
+  G4ThreeVector dir = pdir.unit();
+  G4double bandP = (fHoleMassTensor.xx()*dir.x()*dir.x() +
+		    fHoleMassTensor.yy()*dir.y()*dir.y() +
+		    fHoleMassTensor.zz()*dir.z()*dir.z());
+  G4double mh = GetHoleMass();
+  G4double PMag = sqrt(mh*(Ekin*Ekin+2.*Ekin*mh*c_squared)/bandP);
+
+  return dir*PMag;
+}
+
+G4double
+G4LatticeLogical::MapPtoEkin_hole(const G4ThreeVector& p_h) const {
+  G4double bandP2 = ((p_h.x()*p_h.x()*fHoleMassTensor.xx() +
+		      p_h.y()*p_h.y()*fHoleMassTensor.yy() +
+		      p_h.z()*p_h.z()*fHoleMassTensor.zz())
+		     / GetHoleMass());
+  G4double mc2 = GetHoleMass()*c_squared;
+
+  // Same value as sqrt(bandP2 + mc2^2) - mc2, written without the
+  // cancellation that costs ~eps*mc2/E relative precision (1e-5 at 1 ueV)
+  G4double Ekin = bandP2/(sqrt(bandP2 + mc2*mc2) + mc2);
+
+#ifdef G4CMP_DEBUG
+  if (verboseLevel>1) {
+    G4cout << "G4LatticeLogical::MapPtoEkin_hole " << p_h
+	   << " <P|M/m_h|P> " << bandP2 << " returning Ekin " << Ekin << G4endl;
+  }
+#endif
+
+  return Ekin;
+}
+
+G4double
+G4LatticeLogical::MapP_QtoEkin_hole(const G4ThreeVector& P_Q) const {
+  return MapPtoEkin_hole(MapP_QToP_hole(P_Q));
+}
+
+G4double
+G4LatticeLogical::MapV_holeToEkin(const G4ThreeVector& v_h) const {
+  return MapPtoEkin_hole(MapV_holeToP(v_h));
+}
+
+G4double
+G4LatticeLogical::GetHoleEffectiveMass(const G4ThreeVector& p) const {
+  G4double Ekin = MapPtoEkin_hole(p);
+  return (p.mag2()-Ekin*Ekin)/(2.*Ekin*c_squared);	// Relativistic
+}
+
+// Herring-Vogt transformation for holes: no valley rotation
+
+G4ThreeVector
+G4LatticeLogical::HoleEllipsoidalToSpherical(const G4ThreeVector& v) const {
+  return GetHoleSqrtInvTensor()*v;
+}
+
+G4ThreeVector
+G4LatticeLogical::HoleSphericalToEllipsoidal(const G4ThreeVector& v) const {
+  return GetHoleSqrtTensor()*v;
+}
+
 // Compute vector in spherical frame from the ellipsoidal fame
 // In spherical frame, mass tensor is isotropic and we can do scatterings the same
 // way as we do for holes
@@ -774,6 +914,53 @@ void G4LatticeLogical::SetMassTensor(const G4RotationMatrix& etens) {
   FillMassInfo();
 }
 
+// Store hole mass: scalar value gives an isotropic tensor
+
+void G4LatticeLogical::SetHoleMass(G4double hmass) {
+  if (hmass <= 0.) {
+    G4ExceptionDescription msg;
+    msg << "Lattice " << fName << " hole mass must be positive: "
+	<< hmass/mElectron << " m_e";
+    G4Exception("G4LatticeLogical::SetHoleMass", "Lattice010",
+		FatalException, msg);
+    return;
+  }
+
+  fHoleMassTensor.set(G4Rep3x3(hmass, 0., 0., 0., hmass, 0., 0., 0., hmass));
+  FillHoleMassInfo();
+}
+
+// Store diagonal hole mass tensor (in units of the free electron mass),
+// principal axes along the lattice axes
+
+void G4LatticeLogical::SetHoleMassTensor(G4double mXX, G4double mYY,
+					 G4double mZZ) {
+  if (verboseLevel>1) {
+    G4cout << "G4LatticeLogical::SetHoleMassTensor " << mXX << " " << mYY
+	   << " " << mZZ << " *m_e" << G4endl;
+  }
+
+  if (mXX <= 0. || mYY <= 0. || mZZ <= 0.) {
+    G4ExceptionDescription msg;
+    msg << "Lattice " << fName << " hole mass tensor must be positive: "
+	<< mXX << " " << mYY << " " << mZZ;
+    G4Exception("G4LatticeLogical::SetHoleMassTensor", "Lattice010",
+		FatalException, msg);
+    return;
+  }
+
+  fHoleMassTensor.set(G4Rep3x3(mXX*mElectron, 0., 0.,
+			       0., mYY*mElectron, 0.,
+			       0., 0., mZZ*mElectron));
+  FillHoleMassInfo();
+}
+
+G4bool G4LatticeLogical::HasHoleMassTensor() const {
+  const G4double tol = 1e-6;
+  return (fabs(fHoleMassTensor.xx()-fHoleMassTensor.yy()) > tol*fHoleMass ||
+	  fabs(fHoleMassTensor.xx()-fHoleMassTensor.zz()) > tol*fHoleMass);
+}
+
 // Compute derived quantities from user-input mass tensor
 // apachepersonal.miun.se/~gorthu/halvledare/Effective%20mass%20in%20semiconductors.htm
 
@@ -798,6 +985,29 @@ void G4LatticeLogical::FillMassInfo() {
   fMInvRatioSqrt.set(G4Rep3x3(1./fMassRatioSqrt.xx(), 0., 0.,
 			      0., 1./fMassRatioSqrt.yy(), 0.,
 			      0., 0., 1./fMassRatioSqrt.zz()));
+}
+
+// Same derived quantities for the hole mass tensor
+
+void G4LatticeLogical::FillHoleMassInfo() {
+  // Conductivity mass, used as the scalar hole mass everywhere
+  // Isotropic case is set exactly, so scalar 'hmass' is unchanged bit-for-bit
+  const G4double mxx = fHoleMassTensor.xx(), myy = fHoleMassTensor.yy(),
+    mzz = fHoleMassTensor.zz();
+  fHoleMass = (mxx == myy && mxx == mzz) ? mxx
+    : 3. / (1./mxx + 1./myy + 1./mzz);
+
+  fHoleMassInverse.set(G4Rep3x3(1./fHoleMassTensor.xx(), 0., 0.,
+				0., 1./fHoleMassTensor.yy(), 0.,
+				0., 0., 1./fHoleMassTensor.zz()));
+
+  fHoleMassRatioSqrt.set(G4Rep3x3(sqrt(fHoleMassTensor.xx()/fHoleMass), 0., 0.,
+				  0., sqrt(fHoleMassTensor.yy()/fHoleMass), 0.,
+				  0., 0., sqrt(fHoleMassTensor.zz()/fHoleMass)));
+
+  fHoleMInvRatioSqrt.set(G4Rep3x3(1./fHoleMassRatioSqrt.xx(), 0., 0.,
+				  0., 1./fHoleMassRatioSqrt.yy(), 0.,
+				  0., 0., 1./fHoleMassRatioSqrt.zz()));
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -987,9 +1197,16 @@ void G4LatticeLogical::Dump(std::ostream& os) const {
      << "\nl0_h " << fL0_h/um << " um"
      << std::endl;
 
-  os << "# Charge carrier masses [m(electron) units]"
-     << "\nhmass " << fHoleMass/mElectron
-     << "\nemass " << fMassTensor.xx()/mElectron
+  os << "# Charge carrier masses [m(electron) units]";
+  if (HasHoleMassTensor()) {
+    os << "\nhmass_tensor " << fHoleMassTensor.xx()/mElectron
+       << " " << fHoleMassTensor.yy()/mElectron
+       << " " << fHoleMassTensor.zz()/mElectron
+       << "\t# conductivity mass " << fHoleMass/mElectron;
+  } else {
+    os << "\nhmass " << fHoleMass/mElectron;
+  }
+  os << "\nemass " << fMassTensor.xx()/mElectron
      << " " << fMassTensor.yy()/mElectron
      << " " << fMassTensor.zz()/mElectron << std::endl;
 

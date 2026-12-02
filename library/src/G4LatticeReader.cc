@@ -38,6 +38,7 @@
 // 20250904  R. Linehan -- Removed direct read of Tcrit from CrystalMap file
 // 20250905  G4CMP-500 -- Removed non-fundamental superconductor parameters
 // 20251116  M. Kelsey -- Replace G4String functions with G4StrUtil, for G4 v11
+// 20261201  I. Hernandez -- Add 'hmass_tensor' (diagonal hole mass tensor).
 
 #include "G4LatticeReader.hh"
 #include "G4CMPConfigManager.hh"
@@ -160,6 +161,7 @@ G4bool G4LatticeReader::ProcessToken() {
   if (fToken == "stiffness" ||
       fToken == "cij")      return ProcessStiffness();  // Elasticity element
   if (fToken == "emass")    return ProcessMassTensor();	// e- mass eigenvalues
+  if (fToken == "hmass_tensor") return ProcessHoleMassTensor(); // h+ tensor
   if (fToken == "valley")   return ProcessEulerAngles(fToken); // e- drift dirs
   if (fToken == "valleydir")return ProcessValleyDirection(); // miller indices valley dirs
   if (fToken == "debye")    return ProcessDebyeLevel(); // Freq or temperature
@@ -395,6 +397,17 @@ G4bool G4LatticeReader::ProcessMassTensor() {
 	   << G4endl;
 
   pLattice->SetMassTensor(mxx, myy, mzz);
+  return psLatfile->good();
+}
+
+G4bool G4LatticeReader::ProcessHoleMassTensor() {
+  G4double mxx=1., myy=1., mzz=1.;
+  *psLatfile >> mxx >> myy >> mzz;
+  if (verboseLevel>1)
+    G4cout << " ProcessHoleMassTensor " << mxx << " " << myy << " " << mzz
+	   << G4endl;
+
+  pLattice->SetHoleMassTensor(mxx, myy, mzz);
   return psLatfile->good();
 }
 
