@@ -24,11 +24,12 @@ Hard-coded values: v = 1.1e4 m/s, E_loss = 59.7 meV, six-mode table, masses 0.3 
 **Step 0 - back up (no physics changes)**
 - [x] `docs/` created; old notes archived in `docs/history/`
 - [x] `G4CMP_Electron_Sapphire` uncommitted work committed on branch `es-polaron-plumbing`
-- [ ] Remove `build/` from git (on the new branch)
+- [x] Remove `build/` from git (on the new branch) - branch `polaron-v10-07` never tracked it; build/ in .gitignore
 - [ ] Sapphire `config.txt`: epsilon 9.4 (perp) / 11.6 (par c), no intervalley values
 
 **Step 1 - one clean branch on the latest G4CMP (V10-07-01 or develop)**, ported in pieces, each built and tested:
-1. Hole mass tensor (lattice + reader) - own small upstream PR
+Branch: `polaron-v10-07` (from tag `g4cmp-V10-07-01`), reference build Geant4 11.3.2.
+1. [x] Hole mass tensor (lattice + reader) - own small upstream PR (aac1d46b, 2026-12-01)
 2. Polaron plumbing from `es-polaron-plumbing`
 3. Six-mode Froehlich LO rate, parameters in `config.txt`
 4. `BareToPolaron`: electron -> large polaron; **hole self-traps (stops)**
