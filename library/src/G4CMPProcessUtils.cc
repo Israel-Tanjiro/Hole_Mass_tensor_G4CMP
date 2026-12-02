@@ -66,6 +66,8 @@
 // 20260120  G4CMP-558: Add array dimension in Get*VelocityVector().
 // 20260929  G4CMP-665: Change ProposeNewTouchableHandle to take no argument and
 //           rename to UpdateTouchableHandle.
+// 20261201  I. Hernandez -- Polarons: Is*Polaron(); wave vector, kinetic energy
+//		and recoil handled as holes (no valley).
 
 #include "G4CMPProcessUtils.hh"
 #include "G4CMPDriftElectron.hh"
@@ -190,6 +192,18 @@ G4bool G4CMPProcessUtils::IsChargeCarrier() const {
 
 G4bool G4CMPProcessUtils::IsQP() const {
   return G4CMP::IsQP(currentTrack);
+}
+
+G4bool G4CMPProcessUtils::IsElectronPolaron() const {
+  return G4CMP::IsElectronPolaron(currentTrack);
+}
+
+G4bool G4CMPProcessUtils::IsHolePolaron() const {
+  return G4CMP::IsHolePolaron(currentTrack);
+}
+
+G4bool G4CMPProcessUtils::IsPolaron() const {
+  return G4CMP::IsPolaron(currentTrack);
 }
 
 
@@ -403,7 +417,7 @@ void G4CMPProcessUtils::GetLocalVelocityVector(const G4Track &track,
 }
 
 G4ThreeVector G4CMPProcessUtils::GetLocalWaveVector(const G4Track& track) const {
-  if (G4CMP::IsChargeCarrier(track)) {
+  if (G4CMP::IsChargeCarrier(track) || G4CMP::IsPolaron(track)) {
     return GetLocalMomentum(track) / hbarc;
   } else if (G4CMP::IsPhonon(track)) {
     return GetLocalDirection(G4CMP::GetTrackInfo<G4CMPPhononTrackInfo>(track)->k());
@@ -474,6 +488,8 @@ G4double G4CMPProcessUtils::GetKineticEnergy(const G4Track &track) const {
     return track.GetKineticEnergy();
   } else if (G4CMP::IsQP(track)) {
     return track.GetKineticEnergy();
+  } else if (G4CMP::IsPolaron(track)) {
+    return track.GetKineticEnergy();
   } else {
     G4Exception("G4CMPProcessUtils::GetKineticEnergy", "G4CMPProcess004",
                 EventMustBeAborted, "Unknown condensed matter particle");
@@ -527,7 +543,7 @@ void G4CMPProcessUtils::MakeGlobalRecoil(G4ThreeVector& krecoil) const {
   // Convert recoil wave vector to momentum in local frame 
   if (IsElectron()) {
     krecoil = theLattice->MapKtoP(GetValleyIndex(GetCurrentTrack()),krecoil);
-  } else if (IsHole()) {
+  } else if (IsHole() || IsPolaron()) {	// No valley: P = hbar k
     krecoil *= hbarc;
   } else {
     G4Exception("G4CMPProcessUtils::MakeGlobalPhonon", "DriftProcess006",

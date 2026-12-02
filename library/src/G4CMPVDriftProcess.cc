@@ -21,6 +21,7 @@
 // 20170620  Follow interface changes in G4CMPProcessUtils
 // 20201231  FillParticleChange() should also reset valley index if requested
 // 20230210  I. Ataee -- Change energy-momentum relation to relativistic in FillParticleChange
+// 20261201  I. Hernandez -- IsApplicable() also accepts polarons.
 
 #include "G4CMPVDriftProcess.hh"
 #include "G4CMPConfigManager.hh"
@@ -58,7 +59,7 @@ G4CMPVDriftProcess::~G4CMPVDriftProcess() {;}
 // Only applies to the known charge carriers
 
 G4bool G4CMPVDriftProcess::IsApplicable(const G4ParticleDefinition& aPD) {
-  return G4CMP::IsChargeCarrier(aPD);
+  return (G4CMP::IsChargeCarrier(aPD) || G4CMP::IsPolaron(aPD));
 }
 
 

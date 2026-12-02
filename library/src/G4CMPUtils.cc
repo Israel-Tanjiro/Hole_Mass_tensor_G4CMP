@@ -26,12 +26,15 @@
 // 20251116  G4CMP-525 -- For G4 11, replace G4String.last() w/find_last_of().
 // 20251204  G4CMP-511 -- Create parallel Lambertian reflection code for charges.
 // 20251210  G4CMP-518 -- Make VelocityIsInward() generic.
+// 20261201  I. Hernandez -- Add IsElectronPolaron(), IsHolePolaron(), IsPolaron().
 
 #include "G4CMPUtils.hh"
 #include "G4CMPBogoliubovQP.hh"
 #include "G4CMPConfigManager.hh"
 #include "G4CMPDriftElectron.hh"
 #include "G4CMPDriftHole.hh"
+#include "G4CMPDriftElectronPolaron.hh"
+#include "G4CMPDriftHolePolaron.hh"
 #include "G4CMPElectrodeHit.hh"
 #include "G4CMPGeometryUtils.hh"
 #include "G4CMPTrackUtils.hh"
@@ -160,6 +163,54 @@ G4bool G4CMP::IsChargeCarrier(const G4ParticleDefinition& pd) {
 
 G4bool G4CMP::IsChargeCarrier(const G4ParticleDefinition* pd) {
   return (IsElectron(pd) || IsHole(pd));
+}
+
+G4bool G4CMP::IsElectronPolaron(const G4Track& track) {
+  return IsElectronPolaron(track.GetParticleDefinition());
+}
+
+G4bool G4CMP::IsElectronPolaron(const G4Track* track) {
+  return (track!=0 && IsElectronPolaron(*track));
+}
+
+G4bool G4CMP::IsElectronPolaron(const G4ParticleDefinition& pd) {
+  return IsElectronPolaron(&pd);
+}
+
+G4bool G4CMP::IsElectronPolaron(const G4ParticleDefinition* pd) {
+  return (pd == G4CMPDriftElectronPolaron::Definition());
+}
+
+G4bool G4CMP::IsHolePolaron(const G4Track& track) {
+  return IsHolePolaron(track.GetParticleDefinition());
+}
+
+G4bool G4CMP::IsHolePolaron(const G4Track* track) {
+  return (track!=0 && IsHolePolaron(*track));
+}
+
+G4bool G4CMP::IsHolePolaron(const G4ParticleDefinition& pd) {
+  return IsHolePolaron(&pd);
+}
+
+G4bool G4CMP::IsHolePolaron(const G4ParticleDefinition* pd) {
+  return (pd == G4CMPDriftHolePolaron::Definition());
+}
+
+G4bool G4CMP::IsPolaron(const G4Track& track) {
+  return (IsElectronPolaron(track) || IsHolePolaron(track));
+}
+
+G4bool G4CMP::IsPolaron(const G4Track* track) {
+  return (IsElectronPolaron(track) || IsHolePolaron(track));
+}
+
+G4bool G4CMP::IsPolaron(const G4ParticleDefinition& pd) {
+  return (IsElectronPolaron(pd) || IsHolePolaron(pd));
+}
+
+G4bool G4CMP::IsPolaron(const G4ParticleDefinition* pd) {
+  return (IsElectronPolaron(pd) || IsHolePolaron(pd));
 }
 
 

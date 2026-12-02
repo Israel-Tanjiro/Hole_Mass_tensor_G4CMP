@@ -15,6 +15,9 @@
 // 20260205  G4CMP-582: Make the frequency parameter of RefProb functions
 //    in G4CMPSurfaceProperty optional.
 // 20260327  G4CMP-595: Add preprocessor flag for new charge reflection ctor.
+// 20261201  I. Hernandez -- Polaron surface table (absProb, reflProb, specProb,
+//		minKEPolaron, minKHPolaron); copied from the charge table
+//		unless FillPolaronMaterialPropertiesTable() is called.
 
 #ifndef G4CMPSurfaceProperty_h
 #define G4CMPSurfaceProperty_h 1
@@ -127,6 +130,16 @@ public:
   G4MaterialPropertiesTable
   GetQPMaterialPropertiesTable() const { return theQPMatPropTable; }
 
+  // Polaron table: by default a copy of the charge table, with minKElec and
+  // minKHole renamed minKEPolaron and minKHPolaron; set explicitly with
+  // FillPolaronMaterialPropertiesTable()
+  G4MaterialPropertiesTable* GetPolaronMaterialPropertiesTablePointer() const {
+    return const_cast<G4MaterialPropertiesTable*>(&thePolaronMatPropTable);
+  }
+
+  G4MaterialPropertiesTable
+  GetPolaronMaterialPropertiesTable() const { return thePolaronMatPropTable; }
+
   // Accessors to fill charge-pair and phonon boundary parameters
   void SetChargeMaterialPropertiesTable(G4MaterialPropertiesTable *mpt);
   void SetPhononMaterialPropertiesTable(G4MaterialPropertiesTable *mpt);
@@ -143,6 +156,11 @@ public:
                                          G4double pSpecProb, G4double pMinK);
     
   void FillQPMaterialPropertiesTable(G4double qpAbsProb,  G4double qpReflProb);
+
+  void FillPolaronMaterialPropertiesTable(G4double polAbsProb,
+					  G4double polReflProb,
+					  G4double polSpecProb,
+					  G4double epMinK, G4double hpMinK);
 
   // Accessors to fill phonon surface interaction parametrizations
   void AddSurfaceAnharmonicCutoff(G4double freqMax) { anharmonicMaxFreq = freqMax; }
@@ -192,6 +210,9 @@ protected:
   G4bool IsValidChargePropTable(G4MaterialPropertiesTable& propTab) const;
   G4bool IsValidPhononPropTable(G4MaterialPropertiesTable& propTab) const;
   G4bool IsValidQPPropTable(G4MaterialPropertiesTable& propTab) const;
+  G4bool IsValidPolaronPropTable(G4MaterialPropertiesTable& propTab) const;
+
+  void CopyChargeToPolaronTable();	// Default unless user table given
 
   void SaveCoeffs(std::vector<G4double>& buffer,
 		  const std::vector<G4double>& coeff, G4double units);
@@ -202,6 +223,7 @@ protected:
   G4MaterialPropertiesTable theChargeMatPropTable;
   G4MaterialPropertiesTable thePhononMatPropTable;
   G4MaterialPropertiesTable theQPMatPropTable;
+  G4MaterialPropertiesTable thePolaronMatPropTable;
 
   G4CMPVElectrodePattern* theChargeElectrode;
   G4CMPVElectrodePattern* thePhononElectrode;
@@ -210,6 +232,7 @@ protected:
   // Frequency dependent phonon surface scattering parameters
   G4double anharmonicMaxFreq;		// Max frequency for anharmonic decay
   G4double diffuseMaxFreq;		// Limit frqeuency for diffuse scatter
+  G4bool userPolaronTable;		// Polaron table set by user
 
   // Polynomial coefficients in frequency for each kind of scattering
   std::vector<G4double> anharmonicCoeffs;

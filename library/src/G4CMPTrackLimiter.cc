@@ -23,6 +23,8 @@
 // 20251025  G4CMP-520:  Remove redundant (and incorrect) InvalidPosition().
 // 20260207  G4CMP-583:  Improve escaped-track detector for zero-length steps.
 // 20260428  G4CMP-599:  Add some addition information for escaped tracks.
+// 20261201  I. Hernandez -- Apply to polarons (escape, max steps); no energy cut
+//		for polarons (thermal polarons are at ueV energies).
 
 #include "G4CMPTrackLimiter.hh"
 #include "G4CMPConfigManager.hh"
@@ -48,7 +50,8 @@
 // but that if there is weirdness later on, this may not be a bad place to
 // start digging.
 G4bool G4CMPTrackLimiter::IsApplicable(const G4ParticleDefinition& pd) {
-  return (G4CMP::IsPhonon(pd) || G4CMP::IsChargeCarrier(pd) || G4CMP::IsQP(pd));
+  return (G4CMP::IsPhonon(pd) || G4CMP::IsChargeCarrier(pd) || G4CMP::IsQP(pd)
+	  || G4CMP::IsPolaron(pd));
 }
 
 
@@ -122,7 +125,9 @@ G4VParticleChange* G4CMPTrackLimiter::PostStepDoIt(const G4Track& track,
     G4Exception("G4CMPTrackLimiter", "Limit003", JustWarning,
 		msg.str().c_str());
 
-    aParticleChange.ProposeTrackStatus(fStopButAlive);
+    // Polarons have no AtRest (recombination) process
+    aParticleChange.ProposeTrackStatus(G4CMP::IsPolaron(track) ? fStopAndKill
+				       : fStopButAlive);
   }
 
   // Kill phonons consistent with thermal populations
@@ -214,7 +219,8 @@ G4bool G4CMPTrackLimiter::PhononIsThermal(const G4Track& track) const {
 // Note: non-const here to use accumulator caches
 
 G4bool G4CMPTrackLimiter::ChargeStuck(const G4Track& track) {
-  if (!G4CMP::IsChargeCarrier(track)) return false;	// Ignore phonons
+  if (!G4CMP::IsChargeCarrier(track) && !G4CMP::IsPolaron(track))
+    return false;	// Ignore phonons
 
   // How long and how far has the track been travelling?
   const G4double maxSteps = G4CMPConfigManager::GetMaxChargeSteps();

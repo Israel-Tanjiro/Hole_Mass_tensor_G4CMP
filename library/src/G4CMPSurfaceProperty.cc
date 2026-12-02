@@ -17,6 +17,7 @@
 // 20260105  G4CMP-514: Modify G4CMPSurfaceProperty for specular reflection.
 // 20260205  G4CMP-582: Make the frequency parameter of RefProb functions
 //    in G4CMPSurfaceProperty optional.
+// 20261201  I. Hernandez -- Polaron surface table, defaulted from charge table.
 
 #include "G4CMPSurfaceProperty.hh"
 #include "G4CMPUtils.hh"
@@ -39,7 +40,8 @@ namespace {
 G4CMPSurfaceProperty::G4CMPSurfaceProperty(const G4String& name,
                                            G4SurfaceType stype)
   : G4SurfaceProperty(name, stype), theChargeElectrode(0),
-    thePhononElectrode(0), theQPElectrode(0), anharmonicMaxFreq(0.), diffuseMaxFreq(0.) {;}
+    thePhononElectrode(0), theQPElectrode(0), anharmonicMaxFreq(0.), diffuseMaxFreq(0.),
+    userPolaronTable(false) {;}
 
 G4CMPSurfaceProperty::G4CMPSurfaceProperty(const G4String& name,
                                            G4double qAbsProb,
@@ -164,6 +166,7 @@ void G4CMPSurfaceProperty::SetChargeMaterialPropertiesTable(
                             G4MaterialPropertiesTable* mpt) {
   if (IsValidChargePropTable(*mpt)) {
     theChargeMatPropTable = *mpt;
+    CopyChargeToPolaronTable();
   } else {
     G4Exception("G4CMPSurfaceProperty::SetChargeMaterialPropertiesTable",
                 "detector001", RunMustBeAborted,
@@ -197,6 +200,7 @@ void G4CMPSurfaceProperty::SetChargeMaterialPropertiesTable(
   G4MaterialPropertiesTable& mpt) {
   if (IsValidChargePropTable(mpt)) {
     theChargeMatPropTable = mpt;
+    CopyChargeToPolaronTable();
   } else {
     G4Exception("G4CMPSurfaceProperty::SetChargeMaterialPropertiesTable",
                 "detector003", RunMustBeAborted,
@@ -236,6 +240,7 @@ void G4CMPSurfaceProperty::FillChargeMaterialPropertiesTable(G4double qAbsProb,
   G4CMP::UpdateMPT(&theChargeMatPropTable, "specProb", qSpecProb);
   G4CMP::UpdateMPT(&theChargeMatPropTable, "minKElec", eMinK);
   G4CMP::UpdateMPT(&theChargeMatPropTable, "minKHole", hMinK);
+  CopyChargeToPolaronTable();
 }
 
 void G4CMPSurfaceProperty::FillPhononMaterialPropertiesTable(G4double pAbsProb,
@@ -252,6 +257,37 @@ void G4CMPSurfaceProperty::FillQPMaterialPropertiesTable(G4double qpAbsProb,
 							 G4double qpReflProb) {
   G4CMP::UpdateMPT(&theQPMatPropTable, "absProb", qpAbsProb);
   G4CMP::UpdateMPT(&theQPMatPropTable, "reflProb", qpReflProb);
+}
+
+void G4CMPSurfaceProperty::
+FillPolaronMaterialPropertiesTable(G4double polAbsProb, G4double polReflProb,
+				   G4double polSpecProb,
+				   G4double epMinK, G4double hpMinK) {
+  userPolaronTable = true;
+  G4CMP::UpdateMPT(&thePolaronMatPropTable, "absProb", polAbsProb);
+  G4CMP::UpdateMPT(&thePolaronMatPropTable, "reflProb", polReflProb);
+  G4CMP::UpdateMPT(&thePolaronMatPropTable, "specProb", polSpecProb);
+  G4CMP::UpdateMPT(&thePolaronMatPropTable, "minKEPolaron", epMinK);
+  G4CMP::UpdateMPT(&thePolaronMatPropTable, "minKHPolaron", hpMinK);
+}
+
+// Polarons see the same surface as bare carriers unless the user says
+// otherwise; keys renamed so the boundary process never reads a missing one
+
+void G4CMPSurfaceProperty::CopyChargeToPolaronTable() {
+  if (userPolaronTable) return;
+
+  G4MaterialPropertiesTable& q = theChargeMatPropTable;
+  for (const char* key: {"absProb", "reflProb", "specProb"}) {
+    if (q.ConstPropertyExists(key))
+      G4CMP::UpdateMPT(&thePolaronMatPropTable, key, q.GetConstProperty(key));
+  }
+  if (q.ConstPropertyExists("minKElec"))
+    G4CMP::UpdateMPT(&thePolaronMatPropTable, "minKEPolaron",
+		     q.GetConstProperty("minKElec"));
+  if (q.ConstPropertyExists("minKHole"))
+    G4CMP::UpdateMPT(&thePolaronMatPropTable, "minKHPolaron",
+		     q.GetConstProperty("minKHole"));
 }
 
 
@@ -375,6 +411,7 @@ void G4CMPSurfaceProperty::DumpInfo() const {
   const_cast<G4MaterialPropertiesTable*>(&theChargeMatPropTable)->DumpTable();
   const_cast<G4MaterialPropertiesTable*>(&thePhononMatPropTable)->DumpTable();
   const_cast<G4MaterialPropertiesTable*>(&theQPMatPropTable)->DumpTable();
+  const_cast<G4MaterialPropertiesTable*>(&thePolaronMatPropTable)->DumpTable();
 }
 
 G4bool G4CMPSurfaceProperty::
@@ -403,4 +440,12 @@ IsValidQPPropTable(G4MaterialPropertiesTable& propTab) const {
   // properties that we require.
   return (propTab.ConstPropertyExists("absProb") &&
           propTab.ConstPropertyExists("reflProb"));
+}
+
+G4bool G4CMPSurfaceProperty::
+IsValidPolaronPropTable(G4MaterialPropertiesTable& propTab) const {
+  return (propTab.ConstPropertyExists("absProb") &&
+          propTab.ConstPropertyExists("reflProb") &&
+          propTab.ConstPropertyExists("minKEPolaron") &&
+          propTab.ConstPropertyExists("minKHPolaron"));
 }

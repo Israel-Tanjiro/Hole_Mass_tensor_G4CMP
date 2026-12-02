@@ -45,6 +45,7 @@
 // 20250512  Use tempvec2 for Vg in LoadDataForTrack to improve performance.
 // 20250814  Add UpdatePhononWavevector() to update phonon wavevector and Vg.
 // 20251116  For G4 11, use #include "G4VTouchable.hh"
+// 20261201  I. Hernandez -- Add IsElectronPolaron(), IsHolePolaron(), IsPolaron().
 
 #ifndef G4CMPProcessUtils_hh
 #define G4CMPProcessUtils_hh 1
@@ -103,6 +104,9 @@ public:
   G4bool IsHole() const;
   G4bool IsChargeCarrier() const;
   G4bool IsQP() const;
+  G4bool IsElectronPolaron() const;
+  G4bool IsHolePolaron() const;
+  G4bool IsPolaron() const;
   
   // Set configuration manually, without a track
   void FindLattice(const G4VPhysicalVolume* volume);

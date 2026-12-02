@@ -21,6 +21,10 @@
 // 20220331  G4CMP-293: Replace RegisterProcess() with local AddG4CMPProcess().
 // 20251203  G4CMP-552: For G4 11, add hypernuclei daughters.
 // 20251211  G4CMP-553: Add missing hypernuclei daughters (neutrinos).
+// 20261201  I. Hernandez -- Define electron/hole polarons.  e-polaron: drift
+//		boundary + track limiter (no time stepper until its charge
+//		sign/mass handle polarons).  h-polaron: track limiter only
+//		(holes self-trap; created at rest).
 
 #include "G4CMPPhysics.hh"
 #include "G4CMPBogoliubovQP.hh"
@@ -28,6 +32,8 @@
 #include "G4CMPDriftBoundaryProcess.hh"
 #include "G4CMPDriftElectron.hh"
 #include "G4CMPDriftHole.hh"
+#include "G4CMPDriftElectronPolaron.hh"
+#include "G4CMPDriftHolePolaron.hh"
 #include "G4CMPDriftRecombinationProcess.hh"
 #include "G4CMPDriftTrappingProcess.hh"
 #include "G4CMPDriftTrapIonization.hh"
@@ -89,6 +95,8 @@ void G4CMPPhysics::ConstructParticle() {
   G4PhononTransSlow::Definition();
   G4CMPBogoliubovQP::Definition();
   G4GenericIon::Definition();
+  G4CMPDriftElectronPolaron::Definition();
+  G4CMPDriftHolePolaron::Definition();
 
   // For Geant4 11, define daughters of hypernuclei, created by GenericIon
   G4AntiLambda::Definition();
@@ -199,6 +207,16 @@ void G4CMPPhysics::ConstructProcess() {
   AddG4CMPProcess(trapping, particle);
   AddG4CMPProcess(heTrpI, particle);	// h+ projectile on both traps
   AddG4CMPProcess(hhTrpI, particle);
+
+  // Polarons: plumbing only, no scattering or formation processes yet
+  // NOTE: G4CMPTimeStepper treats any non-electron as a hole (sign, mass, L0)
+  particle = G4CMPDriftElectronPolaron::Definition();
+  AddG4CMPProcess(driftB, particle);
+  AddG4CMPProcess(eLimit, particle);
+
+  // Hole polarons self-trap: no transport, limiter only as a safety net
+  particle = G4CMPDriftHolePolaron::Definition();
+  AddG4CMPProcess(eLimit, particle);
 
   AddSecondaryProduction();
 }

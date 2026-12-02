@@ -32,7 +32,7 @@ Hard-coded values: v = 1.1e4 m/s, E_loss = 59.7 meV, six-mode table, masses 0.3 
 **Step 1 - one clean branch on the latest G4CMP (V10-07-01 or develop)**, ported in pieces, each built and tested:
 Branch: `polaron-v10-07` (from tag `g4cmp-V10-07-01`), reference build Geant4 11.3.2.
 1. [x] Hole mass tensor (lattice + reader) - own small upstream PR (aac1d46b, 2026-12-01)
-2. Polaron plumbing from `es-polaron-plumbing`
+2. [x] Polaron plumbing from `es-polaron-plumbing` (2026-12-01; see DECISIONS for what was and was not ported)
 3. Six-mode Froehlich LO rate, parameters in `config.txt`
 4. `BareToPolaron`: electron -> large polaron; **hole self-traps (stops)**
 5. One scattering process on the G4CMPVScatteringRate pattern; velocity from the energy

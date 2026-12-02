@@ -25,6 +25,9 @@
 // 20250219  G4CMP-513 : Provide separate specular and diffuse reflection for charges.
 // 20260430  W. Lamberson -- Update debugging printouts.
 // 20260507  G4CMP-603 : Use specular reflection material property.
+// 20261201  I. Hernandez -- Polarons: minKEPolaron/minKHPolaron absorption keys,
+//		local energy deposit and kill on absorption, specular
+//		reflection as for holes (no valley).
 
 #include "G4CMPDriftBoundaryProcess.hh"
 #include "G4CMPConfigManager.hh"
@@ -115,6 +118,8 @@ G4bool G4CMPDriftBoundaryProcess::AbsorbTrack(const G4Track& aTrack,
                                               const G4Step& aStep) const {
   G4double absMinK = (G4CMP::IsElectron(aTrack) ? GetMaterialProperty("minKElec")
 		      : G4CMP::IsHole(aTrack) ? GetMaterialProperty("minKHole")
+		      : G4CMP::IsElectronPolaron(aTrack) ? GetMaterialProperty("minKEPolaron")
+		      : G4CMP::IsHolePolaron(aTrack) ? GetMaterialProperty("minKHPolaron")
 		      : -1.);
 
   if (absMinK < 0.) {
@@ -154,6 +159,16 @@ void G4CMPDriftBoundaryProcess::DoAbsorption(const G4Track& aTrack,
   partitioner->UseVolume(aTrack.GetVolume());
 
   G4double eAbs = GetKineticEnergy(aTrack);
+
+  // Polarons: energy deposited locally (EnergyPartition handles only bare
+  // carriers), and no AtRest recombination process, so kill the track
+  if (IsPolaron()) {
+    if (eAbs > 0.) aParticleChange.ProposeNonIonizingEnergyDeposit(eAbs);
+    aParticleChange.ProposeEnergy(0.);
+    aParticleChange.ProposeTrackStatus(fStopAndKill);
+    return;
+  }
+
   if (eAbs > 0.) {
     // Compute direct-phonon downsampling here
     partitioner->ComputePhononSampling(eAbs);
@@ -235,12 +250,12 @@ DoSpecularReflection(const G4Track& aTrack, const G4Step& aStep) {
   G4ThreeVector reflP;
   
   if (IsElectron())  reflP = DoSpecularElectron(aTrack, aStep);
-  else if (IsHole()) reflP = DoSpecularHole(aTrack, aStep);
+  else if (IsHole() || IsPolaron()) reflP = DoSpecularHole(aTrack, aStep);
   else {
     G4ExceptionDescription ed;
   ed << "Unexpected particle type reaching charge drift boundary reflection: "
      << aTrack.GetParticleDefinition()->GetParticleName()
-     << "\n(only electrons and holes are supported)";
+     << "\n(only electrons, holes and polarons are supported)";
   G4Exception("G4CMPDriftBoundaryProcess::DoReflection", "Boundary004",
               FatalException, ed);
   }

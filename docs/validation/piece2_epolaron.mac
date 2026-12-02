@@ -1,0 +1,12 @@
+# Piece 2 polaron plumbing check (run with examples/charge g4cmpCharge).
+# Expected: 0 G4Exceptions; e-polaron KE constant (1 meV) over ~100 bounces, then
+# absorbed at the bounce limit; with chargeBounces <= 0 absorbed at the first surface.
+/g4cmp/voltage 0. volt
+/g4cmp/producePhonons 0.
+/g4cmp/chargeBounces 100
+/run/initialize
+/tracking/verbose 1
+/gun/particle G4CMPDriftElectronPolaron
+/gun/energy 1 meV
+/gun/direction 0.3 0.4 0.866
+/run/beamOn 3

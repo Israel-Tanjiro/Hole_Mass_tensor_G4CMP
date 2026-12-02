@@ -26,6 +26,8 @@
 // 20251116  G4CMP-539 -- Add wrapper function for G4 11 AddConstProperty change
 // 20251204  G4CMP-511 -- Swap the names of Lambertian reflection functions.
 // 20251210  G4CMP-518 -- Make VelocityIsInward() generic.
+// 20261201  I. Hernandez -- Add IsElectronPolaron(), IsHolePolaron(), IsPolaron().
+//		Polarons are NOT included in IsChargeCarrier().
 
 #ifndef G4CMPUtils_hh
 #define G4CMPUtils_hh 1
@@ -74,6 +76,23 @@ namespace G4CMP {
   G4bool IsHole(const G4ParticleDefinition& pd);
   G4bool IsChargeCarrier(const G4ParticleDefinition& pd);
   G4bool IsQP(const G4ParticleDefinition& pd);
+
+  // Polarons (dressed carriers) are separate from IsChargeCarrier(), which
+  // drives the bare-carrier (valley, Luke, IV) code paths
+  G4bool IsElectronPolaron(const G4Track* track);
+  G4bool IsElectronPolaron(const G4Track& track);
+  G4bool IsElectronPolaron(const G4ParticleDefinition* pd);
+  G4bool IsElectronPolaron(const G4ParticleDefinition& pd);
+
+  G4bool IsHolePolaron(const G4Track* track);
+  G4bool IsHolePolaron(const G4Track& track);
+  G4bool IsHolePolaron(const G4ParticleDefinition* pd);
+  G4bool IsHolePolaron(const G4ParticleDefinition& pd);
+
+  G4bool IsPolaron(const G4Track* track);
+  G4bool IsPolaron(const G4Track& track);
+  G4bool IsPolaron(const G4ParticleDefinition* pd);
+  G4bool IsPolaron(const G4ParticleDefinition& pd);
   
   // Select phonon mode randomly from density of states
   G4int ChoosePhononPolarization(const G4LatticePhysical* lattice);

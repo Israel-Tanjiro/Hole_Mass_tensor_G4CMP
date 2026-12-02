@@ -40,6 +40,8 @@
 // 20260111  G4CMP-567 -- Use geometric tolerance prescribed by G4VSolid
 // 20260112  G4CMP-567 -- Fix G4Exception numbering and function names.
 // 20260121  G4CMP-567 -- Ensure that MaxReflections() handles max<=0 case
+// 20261201  I. Hernandez -- Polarons: charge bounce limit, polaron surface table
+//		(no electrode pattern for polarons yet).
 
 #include "G4CMPBoundaryUtils.hh"
 #include "G4CMPConfigManager.hh"
@@ -92,7 +94,8 @@ G4bool G4CMPBoundaryUtils::IsGoodBoundary(const G4Step& aStep) {
   maximumReflections = 
     (G4CMP::IsChargeCarrier(pd) ? G4CMPConfigManager::GetMaxChargeBounces()
      : G4CMP::IsPhonon(pd) ? G4CMPConfigManager::GetMaxPhononBounces()
-     : G4CMP::IsQP(pd) ? G4CMPConfigManager::GetMaxQPBounces() : -1);
+     : G4CMP::IsQP(pd) ? G4CMPConfigManager::GetMaxQPBounces()
+     : G4CMP::IsPolaron(pd) ? G4CMPConfigManager::GetMaxChargeBounces() : -1);
 
   if (buVerboseLevel>3) {
     G4cout << procName << "::IsGoodBoundary maxRefl " << maximumReflections
@@ -366,6 +369,10 @@ G4bool G4CMPBoundaryUtils::GetSurfaceProperty(const G4Step& aStep) {
   if (G4CMP::IsQP(pd)) {
     matTable = surfProp->GetQPMaterialPropertiesTablePointer();
     electrode = surfProp->GetQPElectrode();
+  }
+  if (G4CMP::IsPolaron(pd)) {
+    matTable = surfProp->GetPolaronMaterialPropertiesTablePointer();
+    electrode = 0;
   }
   if (!matTable) {
     G4Exception((procName+"::GetSurfaceProperty").c_str(),

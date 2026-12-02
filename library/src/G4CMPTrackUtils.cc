@@ -14,6 +14,7 @@
 // 20190906 M. Kelsey -- Add function to look up process for track
 // 20200829 M. Kelsey -- Don't override initial direction of phonons
 // 20220907 G4CMP-316 -- Try using pre-step point to find lattice volume
+// 20261201  I. Hernandez -- Attach G4CMPDriftTrackInfo (valley -1) to polarons.
 
 #include "G4CMPTrackUtils.hh"
 #include "G4CMPConfigManager.hh"
@@ -42,6 +43,8 @@ void G4CMP::AttachTrackInfo(const G4Track& track) {
   } else if (IsChargeCarrier(track)) {
     G4int valley = IsElectron(track) ? ChooseValley(GetLattice(track)) : -1;
     AttachTrackInfo(track, valley);
+  } else if (IsPolaron(track)) {		// No valley, like holes
+    AttachTrackInfo(track, new G4CMPDriftTrackInfo(GetLattice(track), -1));
   } else if (IsQP(track)) {
     AttachTrackInfo(track, new G4CMPVTrackInfo(GetLattice(track)));
   }

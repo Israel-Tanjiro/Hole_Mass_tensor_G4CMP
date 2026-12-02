@@ -32,6 +32,8 @@
 // 20261014 G4CMP-684 -- Remove obsolete G4PhononTrackMap.hh before G4 11.5.
 // 20261113 G4CMP-688 -- Fix shadowed declaration of data member in
 //               G4UserStackingAction.hh.
+// 20261201  I. Hernandez -- Polarons: lattice lookup, kill outside lattice, track
+//		info.  Mass stays the particle default (no lattice value yet).
 
 #include "G4CMPStackingAction.hh"
 
@@ -89,7 +91,7 @@ G4CMPStackingAction::ClassifyNewTrack(const G4Track* aTrack) {
 
   // Don't do anything to ordinary G4 tracks
   if (!G4CMP::IsPhonon(aTrack) && !G4CMP::IsChargeCarrier(aTrack) &&
-      !G4CMP::IsQP(aTrack))
+      !G4CMP::IsQP(aTrack) && !G4CMP::IsPolaron(aTrack))
     return classification;
 
   // Configure utility functions for current track (do NOT use LoadDataForTrack)
@@ -97,7 +99,8 @@ G4CMPStackingAction::ClassifyNewTrack(const G4Track* aTrack) {
   SetLattice(aTrack);
 
   // If phonon, charge carrier, or QP is not in a lattice-enabled volume, kill it
-  if ((IsPhonon() || IsChargeCarrier() || IsQP()) && !theLattice) {
+  if ((IsPhonon() || IsChargeCarrier() || IsQP() || IsPolaron())
+      && !theLattice) {
     ReleaseTrack();
     return fKill;
   }
@@ -116,6 +119,9 @@ G4CMPStackingAction::ClassifyNewTrack(const G4Track* aTrack) {
     if (IsQP()) {
       SetQPKinematics(aTrack);
     }
+
+    // Polarons: no valley.  Mass is the particle-definition default until a
+    // lattice polaron mass exists (see docs/DECISIONS.md)
   }
 
   ReleaseTrack();
