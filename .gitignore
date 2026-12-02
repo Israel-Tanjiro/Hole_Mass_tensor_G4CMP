@@ -24,3 +24,8 @@ epositions.txt
 # ignore in-source build/install directories
 build/
 install/
+
+# Build trees (never track build output)
+build/
+_build*/
+.DS_Store

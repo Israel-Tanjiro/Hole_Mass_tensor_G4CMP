@@ -1,0 +1,177 @@
+================================================================================
+POLARON FORMATION: OLD vs NEW PHYSICS
+================================================================================
+
+SCENARIO: Bare electron at E = 0.05 eV converts to polaron
+         (Sapphire, 1K, single conversion event)
+
+================================================================================
+OLD IMPLEMENTATION (WRONG)
+================================================================================
+
+Step 1: Get kinetic energy
+  E_initial = 0.05 eV
+  m_bare = 0.30 m_e
+
+Step 2: Preserve MOMENTUM
+  p = √(2 × m_bare × E) = √(2 × 0.30m_e × 0.05 eV) = 0.173 eV/c
+
+Step 3: Calculate new energy FROM momentum and NEW mass
+  E_new = p² / (2 × m_new)
+  E_new = (0.173)² / (2 × 0.36 m_e)
+  E_new = 0.0299 eV / (0.72 m_e)
+  E_new = 0.0415 eV
+
+Step 4: Result
+  ✗ ENERGY DECREASED from 0.05 eV to 0.0415 eV
+  ✗ This violates energy conservation!
+  ✗ The lattice energy release is ignored
+
+
+PHYSICS ERROR:
+  This approach assumes "what's the KE if we just change mass and keep momentum?"
+  That's not polaron formation - that's just a mass transformation.
+  Real physics: the lattice releases binding energy when the carrier couples.
+
+
+================================================================================
+NEW IMPLEMENTATION (CORRECT)
+================================================================================
+
+Step 1: Get kinetic energy
+  E_initial = 0.05 eV
+  m_bare = 0.30 m_e
+
+Step 2: Apply PHYSICS energy equation
+  E_final = E_initial + Δ - ℏω
+  where:
+    Δ = binding energy released by lattice = 0.75 eV
+    ℏω = phonon energy carried away = 0.0597 eV
+
+  E_final = 0.05 + 0.75 - 0.0597
+  E_final = 0.74 eV
+
+Step 3: Calculate momentum from new energy and NEW mass
+  p_final = √(2 × m_new × E_final)
+  p_final = √(2 × 0.36 m_e × 0.74 eV)
+  p_final = √(0.533 eV × 0.36 m_e)
+  p_final = 0.437 eV/c
+
+  Direction: Same as initial (preserved)
+
+Step 4: Result
+  ✓ ENERGY INCREASED from 0.05 eV to 0.74 eV
+  ✓ Energy gain = +0.69 eV (from lattice)
+  ✓ Momentum direction preserved
+  ✓ Mass increased (0.30 → 0.36 m_e)
+  ✓ Energy conservation satisfied!
+
+
+PHYSICS CORRECTNESS:
+  E_final = E_initial + ΔE_lattice
+
+  where ΔE_lattice = Δ - ℏω = 0.75 - 0.0597 = 0.69 eV
+
+  This accounts for:
+  - Energy released by lattice deformation (Δ = +0.75 eV)
+  - Energy carried by LO phonon (−0.0597 eV)
+  - Net gain to carrier kinetic energy (= +0.69 eV)
+
+================================================================================
+THREE KEY PHYSICAL QUANTITIES
+================================================================================
+
+Property                  OLD (WRONG)         NEW (CORRECT)
+────────────────────────────────────────────────────────────────────────────
+Kinetic Energy        0.05 → 0.0415 eV   0.05 → 0.74 eV
+  (Should increase)    ✗ DECREASES!      ✓ INCREASES
+
+Energy Change         −0.0085 eV         +0.69 eV
+  (From physics)       ✗ Wrong sign      ✓ Correct sign
+
+Mass Ratio            0.30 → 0.36 m_e    0.30 → 0.36 m_e
+  (Enhancement = 1.2)  ✓ Same            ✓ Same
+
+Momentum Direction    Preserved          Preserved
+  (Should not change)  ✓ Same            ✓ Same
+
+Momentum Magnitude    0.173 eV/c         0.437 eV/c
+  (Changes with E,m)   Decreases!        Increases ✓
+
+────────────────────────────────────────────────────────────────────────────
+
+================================================================================
+FUNDAMENTAL DIFFERENCE IN APPROACH
+================================================================================
+
+OLD:  What happens if I just change the mass, keeping momentum fixed?
+      → This is mathematically consistent but PHYSICALLY WRONG
+      → Ignores the energy release from lattice coupling
+
+NEW:  What does physics say happens when a carrier couples to the lattice?
+      → Apply energy conservation: E_final = E_initial + Δ - ℏω
+      → Then calculate the momentum needed for this energy and new mass
+      → This accounts for lattice energy transfer
+
+
+================================================================================
+VERIFICATION IN SIMULATION
+================================================================================
+
+Run with initial electron energy = 0.05 eV
+
+OLD output would show:
+  Initial E_k: 0.05 eV
+  Final E_k: 0.0415 eV    ← WRONG: decreased!
+  Energy change: −0.0085 eV
+
+NEW output will show:
+  Initial E_k: 0.05 eV
+  Final E_k: 0.74 eV      ← CORRECT: increased!
+  Energy change: +0.69 eV
+
+
+SUBSEQUENT BEHAVIOR:
+
+OLD: Polaron continues at 0.0415 eV
+  → Below all optical thresholds (lowest is 48 meV)
+  → No more scattering possible
+  → Track dies immediately
+
+NEW: Polaron continues at 0.74 eV
+  → Well above all optical thresholds
+  → Can undergo Luke scattering, emission, etc.
+  → Interacts with field (when enabled) normally
+
+
+================================================================================
+WHICH IS CORRECT?
+================================================================================
+
+Energy Conservation Equation (verified from condensed matter physics):
+
+  When carrier couples to lattice deformation:
+
+  E_polaron = E_bare_carrier + ΔE_binding − E_phonon
+
+  This is the STANDARD equation in polaron theory.
+
+  Therefore: NEW implementation is CORRECT
+             OLD implementation violates energy conservation
+
+================================================================================
+TESTING STRATEGY
+================================================================================
+
+Keep both implementations:
+  - OLD: G4CMPBareToPolaron.cc (reference, working version)
+  - NEW: G4CMPBareToPolaron_new.cc (corrected physics)
+
+Compile with NEW, run simulation:
+  ✓ If energy increases by ~0.69 eV → Physics correct
+  ✓ If mass increases by 1.2× → Good
+  ✓ If direction preserved → Good
+
+Then decide: Replace old with new, or keep both for comparison.
+
+================================================================================

@@ -1,0 +1,31 @@
+# Test macro for polaron formation and scattering
+# WITH TimeStepper and Luke re-enabled
+
+/g4cmp/verbose 2
+
+# ============================================================================
+# Polaron Configuration
+# ============================================================================
+/g4cmp/config/polaronActive true
+/g4cmp/config/polaronFormationEnergy 0.75 eV
+/g4cmp/config/polaronPhononEfficiency 0.75
+
+# ============================================================================
+# Process Control (All enabled - proper cascade)
+# ============================================================================
+# TimeStepper (step size control) - REQUIRED
+# Luke (bare carrier phonon emission) - for bare carriers
+# PolaronFormation (marks carriers after formation energy lost)
+# IntraValley (scatters ONLY marked polarons, skipped for bare)
+# InterValley (scatters ONLY bare electrons, skipped for polarons)
+
+# ============================================================================
+# Tracking and Output
+# ============================================================================
+/tracking/verbose 0
+/g4cmp/verbose 2
+
+# ============================================================================
+# Run
+# ============================================================================
+/run/beamOn 1
