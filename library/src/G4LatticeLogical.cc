@@ -66,6 +66,7 @@
 // 20260810  G4CMP-654 -- Avoid FatalException error if no charge transport.
 // 20261201  I. Hernandez -- Add diagonal hole mass tensor (hmass_tensor)
 //		and hole P/V/K/Ekin maps mirroring the electron ones.
+// 20261201  I. Hernandez -- Add polar LO modes (loMode) for Froehlich rate.
 
 #include "G4LatticeLogical.hh"
 #include "G4CMPPhononKinematics.hh"	// **** THIS BREAKS G4 PORTING ****
@@ -180,6 +181,9 @@ G4LatticeLogical& G4LatticeLogical::operator=(const G4LatticeLogical& rhs) {
   fIVLinRate0 = rhs.fIVLinRate0;
   fIVLinRate1 = rhs.fIVLinRate1;
   fIVModel = rhs.fIVModel;
+  fLOEnergy = rhs.fLOEnergy;
+  fLOAlpha = rhs.fLOAlpha;
+  fLOParallel = rhs.fLOParallel;
   
   if (!rhs.fpPhononKin)   fpPhononKin = new G4CMPPhononKinematics(this);
   if (!rhs.fpPhononTable) fpPhononTable = new G4CMPPhononKinTable(fpPhononKin);
@@ -955,6 +959,24 @@ void G4LatticeLogical::SetHoleMassTensor(G4double mXX, G4double mYY,
   FillHoleMassInfo();
 }
 
+// Store polar LO mode for Froehlich scattering
+
+void G4LatticeLogical::AddLOMode(G4double hbarOmega, G4double alpha,
+				 G4bool parallelC) {
+  if (hbarOmega <= 0. || alpha < 0.) {
+    G4ExceptionDescription msg;
+    msg << "Lattice " << fName << " LO mode needs hbarOmega > 0 and alpha >= 0:"
+	<< " " << hbarOmega/(1.e-3*eV) << " meV, alpha " << alpha;
+    G4Exception("G4LatticeLogical::AddLOMode", "Lattice021", FatalException,
+		msg);
+    return;
+  }
+
+  fLOEnergy.push_back(hbarOmega);
+  fLOAlpha.push_back(alpha);
+  fLOParallel.push_back(parallelC);
+}
+
 G4bool G4LatticeLogical::HasHoleMassTensor() const {
   const G4double tol = 1e-6;
   return (fabs(fHoleMassTensor.xx()-fHoleMassTensor.yy()) > tol*fHoleMass ||
@@ -1247,6 +1269,15 @@ void G4LatticeLogical::Dump(std::ostream& os) const {
      << "\nivLinPower " << fIVLinExponent << std::endl;
 
   if (!fIVModel.empty()) os << "ivModel " << fIVModel << std::endl;
+
+  if (NumberOfLOModes() > 0) {
+    os << "# Polar LO modes (Froehlich): energy, alpha_s, E vs. c-axis"
+       << std::endl;
+    for (G4int i=0; i<NumberOfLOModes(); i++) {
+      os << "loMode " << fLOEnergy[i]/(1.e-3*eV) << " meV " << fLOAlpha[i]
+	 << (fLOParallel[i] ? " par" : " perp") << std::endl;
+    }
+  }
 }
 
 // Print out Euler angles of requested valley

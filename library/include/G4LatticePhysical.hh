@@ -38,6 +38,7 @@
 //		Also, add long missing accessors for Miller orientation
 // 20250905  G4CMP-500 -- Removing non-fundamental superconductor parameters
 // 20261201  I. Hernandez -- Add hole mass tensor accessors and hole maps.
+// 20261201  I. Hernandez -- Add LO mode accessors.
 //              from logical lattice and making them physical lattice members
 
 #ifndef G4LatticePhysical_h
@@ -213,6 +214,12 @@ public:
   const G4RotationMatrix& GetHoleSqrtTensor() const { return fLattice->GetHoleSqrtTensor(); }
   const G4RotationMatrix& GetHoleSqrtInvTensor() const { return fLattice->GetHoleSqrtInvTensor(); }
   G4bool HasHoleMassTensor() const { return fLattice->HasHoleMassTensor(); }
+
+  // Polar LO modes (Froehlich coupling)
+  G4int NumberOfLOModes() const { return fLattice->NumberOfLOModes(); }
+  G4double GetLOEnergy(G4int i) const { return fLattice->GetLOEnergy(i); }
+  G4double GetLOAlpha(G4int i) const { return fLattice->GetLOAlpha(i); }
+  G4bool IsLOModeParallel(G4int i) const { return fLattice->IsLOModeParallel(i); }
 
   // Electrons are biased to move along energy minima in momentum space
   size_t NumberOfValleys() const { return fLattice->NumberOfValleys(); }

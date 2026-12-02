@@ -24,6 +24,7 @@
 // 20190704  Add utility function to process string/name argument
 // 20231102  Add ProcessValleyDirection()
 // 20261201  I. Hernandez -- Add 'hmass_tensor' (diagonal hole mass tensor).
+// 20261201  I. Hernandez -- Add 'loMode' (polar LO mode, Froehlich).
 
 #ifndef G4LatticeReader_h
 #define G4LatticeReader_h 1
@@ -66,6 +67,7 @@ protected:
   G4bool ProcessConstants();			// Four dynamical constants
   G4bool ProcessMassTensor();			// Electron mass tensor
   G4bool ProcessHoleMassTensor();		// Hole mass tensor (diagonal)
+  G4bool ProcessLOMode();			// Polar LO mode: E, alpha, par|perp
   G4bool ProcessCrystalGroup(const G4String& name);	// Symmetry, spacing
   G4bool ProcessDebyeLevel();			// Frequency or temperature
   G4bool ProcessStiffness();			// Elasticity matrix element

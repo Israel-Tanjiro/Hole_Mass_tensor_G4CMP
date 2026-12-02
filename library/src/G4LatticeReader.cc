@@ -39,6 +39,7 @@
 // 20250905  G4CMP-500 -- Removed non-fundamental superconductor parameters
 // 20251116  M. Kelsey -- Replace G4String functions with G4StrUtil, for G4 v11
 // 20261201  I. Hernandez -- Add 'hmass_tensor' (diagonal hole mass tensor).
+// 20261201  I. Hernandez -- Add 'loMode <E> <unit> <alpha> par|perp'.
 
 #include "G4LatticeReader.hh"
 #include "G4CMPConfigManager.hh"
@@ -162,6 +163,7 @@ G4bool G4LatticeReader::ProcessToken() {
       fToken == "cij")      return ProcessStiffness();  // Elasticity element
   if (fToken == "emass")    return ProcessMassTensor();	// e- mass eigenvalues
   if (fToken == "hmass_tensor") return ProcessHoleMassTensor(); // h+ tensor
+  if (fToken == "lomode")   return ProcessLOMode();	// Polar LO mode
   if (fToken == "valley")   return ProcessEulerAngles(fToken); // e- drift dirs
   if (fToken == "valleydir")return ProcessValleyDirection(); // miller indices valley dirs
   if (fToken == "debye")    return ProcessDebyeLevel(); // Freq or temperature
@@ -409,6 +411,30 @@ G4bool G4LatticeReader::ProcessHoleMassTensor() {
 
   pLattice->SetHoleMassTensor(mxx, myy, mzz);
   return psLatfile->good();
+}
+
+// Polar LO mode: energy with unit, Froehlich alpha, polarization vs. c-axis
+
+G4bool G4LatticeReader::ProcessLOMode() {
+  G4double energy=0., alpha=-1.;
+  G4String pol;
+  *psLatfile >> energy;
+  G4double scale = ProcessUnits("Energy");
+  *psLatfile >> alpha >> pol;
+  G4StrUtil::to_lower(pol);
+
+  if (verboseLevel>1)
+    G4cout << " ProcessLOMode " << energy*scale/(1.e-3*eV) << " meV alpha " << alpha
+	   << " " << pol << G4endl;
+
+  if (!psLatfile->good() || (pol != "par" && pol != "perp")) {
+    G4cerr << "G4LatticeReader: loMode needs <energy> <unit> <alpha> par|perp"
+	   << ", got polarization '" << pol << "'" << G4endl;
+    return false;
+  }
+
+  pLattice->AddLOMode(energy*scale, alpha, pol == "par");
+  return true;
 }
 
 // Read Euler angles (phi, theta, psi) for named rotation matrix

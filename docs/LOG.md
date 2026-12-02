@@ -55,3 +55,11 @@ One entry per working session or overnight run: date, who, what changed, tests, 
 - G4CMPDriftElectronPolaron mass now documented (0.300 m_e, Heinz et al.); hole polaron 3.6 m_e documented as unused placeholder. No behaviour change.
 - Tests: testHoleMassTensor, testPolaronPlumbing 0 failures; phonon and charge examples bit-identical.
 
+## 2026-12-01 (late night) - piece 3: six-mode Froehlich rate (with Claude)
+- Push: SSH to GitHub blocked from the session; Israel to run `git push -u origin polaron-v10-07` on the Mac (GitHub not linked to Claude).
+- Found: V3/Python rate Gamma = pi alpha w F(u) has a spurious pi (derivation and numerical check in DECISIONS).
+- Added: G4LatticeLogical LO modes (AddLOMode, getters, Dump), reader keyword `loMode`, G4LatticePhysical forwarders; G4CMPLOPhononRate (ModeRate, TotalRate = thinning bound, DirectionAveragedRate, ModeWeight, Threshold = next LO energy above E, as in G4CMPInterValleyRate); six sapphire modes in Al2O3/config.txt.
+- Tests: tests/testLOPhononRate 0 failures (F(u) identities and asymptotics; golden-rule quadrature vs alpha w F(u) at u = 1.1, 2, 5, rel. diff 4e-5, 3e-6, 8e-5; Bose factor; six modes, alpha_eff 1.2123, thresholds 48 / 59.7 / none above 112 meV; Dump; weights; Rate(G4Track)). Other tests 0 failures; examples bit-identical; Al2O3 loads.
+- Sapphire rates at 20 mK (unit weights / direction-averaged): 0.06 eV 1.9 / 1.3 per ps; 0.1 eV 24 / 11; 0.2 eV 467 / 237; 0.5 eV 501 / 255; 1 eV 450 / 229; 3 eV 343 / 175 per ps, i.e. LO emission times ~2-4 fs above 0.2 eV.
+- Next: piece 4, BareToPolaron (e -> large polaron; h self-traps at creation, energy to local phonons; test: zero hole drift steps).
+

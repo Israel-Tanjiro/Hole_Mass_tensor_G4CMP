@@ -49,6 +49,7 @@
 // 20260618  G4CMP-637 -- Move calculation of L0 from acDeform out of Manager.
 // 20261201  I. Hernandez -- Add diagonal hole mass tensor and hole maps
 //		(no valleys; principal axes along lattice axes).
+// 20261201  I. Hernandez -- Add polar LO phonon modes (Froehlich coupling).
 
 #ifndef G4LatticeLogical_h
 #define G4LatticeLogical_h
@@ -323,6 +324,22 @@ public:
     return (i>=0 && i<GetNIVDeform()) ? fIVEnergy[i] : 0.;
   }
 
+  // Polar longitudinal-optical (LO) modes for Froehlich scattering: phonon
+  // energy, dimensionless coupling alpha_s, and polarization relative to the
+  // crystal c-axis (lattice z): true = E || c, false = E perp c
+  void AddLOMode(G4double hbarOmega, G4double alpha, G4bool parallelC);
+  void ClearLOModes() { fLOEnergy.clear(); fLOAlpha.clear(); fLOParallel.clear(); }
+  G4int NumberOfLOModes() const { return (G4int)fLOEnergy.size(); }
+  G4double GetLOEnergy(G4int i) const {
+    return (i>=0 && i<NumberOfLOModes()) ? fLOEnergy[i] : 0.;
+  }
+  G4double GetLOAlpha(G4int i) const {
+    return (i>=0 && i<NumberOfLOModes()) ? fLOAlpha[i] : 0.;
+  }
+  G4bool IsLOModeParallel(G4int i) const {
+    return (i>=0 && i<NumberOfLOModes()) ? fLOParallel[i] : false;
+  }
+
 private:
   void CheckBasis();	// Initialize or complete (via cross) basis vectors
   void FillElasticity();	// Unpack reduced Cij into full Cijlk
@@ -427,6 +444,10 @@ private:
   G4double fIVLinRate1;		 // Linear rate for linear scaled IV scat.
 
   G4String fIVModel;		 // Name of IV rate function to be used
+
+  std::vector<G4double> fLOEnergy;	// LO phonon energies (hbar omega)
+  std::vector<G4double> fLOAlpha;	// Froehlich couplings alpha_s
+  std::vector<G4bool>   fLOParallel;	// true: E || c, false: E perp c
 };
 
 // Write lattice structure to output stream
