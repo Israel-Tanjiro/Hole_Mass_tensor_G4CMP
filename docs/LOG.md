@@ -44,3 +44,8 @@ One entry per working session or overnight run: date, who, what changed, tests, 
 - Integration (charge example, 0 V, macros in docs/validation/): e-polarons 1 meV, chargeBounces 100: 0 exceptions, KE constant over ~100 specular/diffuse reflections, absorbed at the limit; chargeBounces 0 (upstream default): absorbed at first surface. h-polaron at rest: stays at origin; h-polaron with 1 meV: escapes, killed by the limiter (by design, see DECISIONS).
 - Next: piece 3, six-mode Froehlich LO rate (needs the alpha_s source check and the matching m*).
 
+## 2026-12-01 (late night) - alpha_s and electron parameters (Israel + Claude)
+- Recorded alpha_s from Heinz et al. PRL 90, 247401 (Table I x sqrt(0.25)), cos^2/sin^2 weighting, alpha_eff 1.21; electron m* 0.25 m0, acDeform_e 19 eV (Heinz, fit to mobility).
+- Checked: sums 1.165 (E||c), 1.236 (E perp c), 2.401 (all); (1/3)(1.165) + (2/3)(1.236) = 1.212. V3 table found in docs/history/notes/OPTICAL_MODES_UPDATE.md: 59.7 meV mode 0.5203 vs 0.068 (7.65x); other modes also off (63.3 meV 37x too weak, 109/112 meV ~3x too weak).
+- config.txt not changed: emass would flag a charge lattice, which then needs bandgap and l0_h (see Open).
+
