@@ -19,5 +19,7 @@ If a physics choice comes up that this file and DECISIONS.md do not settle: reco
 - hbar w_s -> acoustic phonons at the emission point (G4CMPEnergyPartition, Debye split, downsampled); switch /g4cmp/loEnergyToPhonons ($G4CMP_LO_TO_PHONONS), default true; else local deposit.
 - Tests: energy and momentum conservation per emission; cascade 9 eV -> < 48 meV ends in BareToPolaron; independent Python Monte Carlo of the same model (mode fractions, emissions per electron, time to 48 meV) agrees within statistics; Ge/Si examples bit-identical.
 
-### Not tonight
-- G4CMPTimeStepper for polarons (needs polaron acoustic-scattering decision).
+### Unblocked (2026-12-02 decisions), not yet scheduled
+- Piece 5b: polaron acoustic (Luke) scattering with Xi = 19 eV, m* = 0.30 m0 (l0 = 4.1 um), emission only above 1/2 m* vs^2; G4CMPTimeStepper fixed for polarons (sign, mass, L0). Sub-sonic stage ballistic; impurity scattering a later piece.
+- Trapped-hole registry (from G4CMPHolePolaronRest) for Coulomb field, recombination at r_cap = a* (config) and Shockley-Ramo.
+- Cloud: build Geant4 10.7.4 and run every test on both 10.7.4 and 11.3.2 (10.7 has a fixed secondary buffer and no 'meV' unit).
