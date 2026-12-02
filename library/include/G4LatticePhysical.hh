@@ -215,6 +215,8 @@ public:
   const G4RotationMatrix& GetHoleSqrtInvTensor() const { return fLattice->GetHoleSqrtInvTensor(); }
   G4bool HasHoleMassTensor() const { return fLattice->HasHoleMassTensor(); }
 
+  G4double GetHoleSelfTrapEnergy() const { return fLattice->GetHoleSelfTrapEnergy(); }
+
   // Polar LO modes (Froehlich coupling)
   G4int NumberOfLOModes() const { return fLattice->NumberOfLOModes(); }
   G4double GetLOEnergy(G4int i) const { return fLattice->GetLOEnergy(i); }

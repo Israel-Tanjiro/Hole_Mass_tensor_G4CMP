@@ -8,12 +8,13 @@
 # 20250102  G4CMP-436 -- Add testNRyield to exercise Lindhard (NIEL) functions
 # 20250428  G4CMP-465 -- Add testSolidUtils for validating transforms in class.
 # 20261201  I. Hernandez -- Add testHoleMassTensor, testPolaronPlumbing,
-#		testLOPhononRate
+#		testLOPhononRate, testBareToPolaron
 
 TESTS := electron_Epv latticeVecs luke_dist testBlockData testCrystalGroup \
 	g4cmpEFieldTest testChargeCloud testPartition testNRyield \
 	testHVtransform testFanoFactor testTemperature testSolidUtils \
-	testHoleMassTensor testPolaronPlumbing testLOPhononRate
+	testHoleMassTensor testPolaronPlumbing testLOPhononRate \
+	testBareToPolaron
 
 .PHONY : $(TESTS)
 
@@ -36,6 +37,7 @@ help :			# First target, in case user just types "make"
 	@echo "testHoleMassTensor : Check hole mass tensor and hole maps"
 	@echo "testPolaronPlumbing : Check polaron particles, helpers, surfaces"
 	@echo "testLOPhononRate : Check the Froehlich (polar LO) emission rate"
+	@echo "testBareToPolaron : Full run of bare -> polaron conversion in sapphire"
 	@echo
 	@echo Please specify which one to build as your make target, or \"all\"
 

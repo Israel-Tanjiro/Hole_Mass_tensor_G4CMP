@@ -63,3 +63,11 @@ One entry per working session or overnight run: date, who, what changed, tests, 
 - Sapphire rates at 20 mK (unit weights / direction-averaged): 0.06 eV 1.9 / 1.3 per ps; 0.1 eV 24 / 11; 0.2 eV 467 / 237; 0.5 eV 501 / 255; 1 eV 450 / 229; 3 eV 343 / 175 per ps, i.e. LO emission times ~2-4 fs above 0.2 eV.
 - Next: piece 4, BareToPolaron (e -> large polaron; h self-traps at creation, energy to local phonons; test: zero hole drift steps).
 
+## 2026-12-02 (night) - piece 4: BareToPolaron (Israel + Claude)
+- Recorded Israel's decisions: e- converts below 48 meV; hole self-traps at creation, energy to phonons (switch), holeSelfTrap 0.77 eV (citation needed); momentum kept, E' = p^2/2m_p, rest deposited locally.
+- Added: G4CMPBareToPolaron (bare e-/h+, polar lattices only, RNG-free step length); G4CMPHolePolaronRest (at-rest, h-polaron); /g4cmp/holeEnergyToPhonons + $G4CMP_HOLE_TO_PHONONS; lattice holeSelfTrap; subtypes 322, 323; Al2O3 config holeSelfTrap 0.77 eV.
+- Found: Geant4 deletes zero-energy secondaries without an at-rest process, so the h-polaron created at rest vanished (first run of the new test: 0 h-polaron steps). Fixed with G4CMPHolePolaronRest.
+- tests/testBareToPolaron (full Geant4 run, 10 mm sapphire cube, 20 mK): A holes 9 eV + phonons: 1 zero-length conversion step, 1 h-polaron at the same point with one at-rest step, 281 phonons per hole carrying 9.77 eV (rel. error ~2e-12); B switch off: local deposit 9.77 eV; C e- 30 meV: converts at step 1, E' = 25.0 meV (= m*/m_p x E), direction kept; D e- 9 eV: no conversion at >= 48 meV, none missed below. 0 failures.
+- Regression: all four new tests 0 failures; testHVtransform 53 (baseline); phonon and charge examples bit-identical to g4cmp-V10-07-01. Build 0 warnings.
+- Next: piece 5, LO emission process (G4CMPLOPhononRate + thinning with cos^2/sin^2), so 9 eV electrons cascade by LO emission instead of the acoustic (Luke) path; plus configurable e-polaron mass and TimeStepper fix.
+

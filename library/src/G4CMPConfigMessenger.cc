@@ -47,6 +47,7 @@
 // 20260429  G4CMP-598: Add macro command for minimum particle generation.
 // 20260606  G4CMP-578: Add macro command for pprimary phonon energy.
 // 20260903  G4CMP-517: Add macro command for recombination MFP scaling.
+// 20261202  I. Hernandez -- Add /g4cmp/holeEnergyToPhonons.
 
 #include "G4CMPConfigMessenger.hh"
 #include "G4CMPConfigManager.hh"
@@ -72,7 +73,7 @@ G4CMPConfigMessenger::G4CMPConfigMessenger(G4CMPConfigManager* mgr)
     tempCmd(0), pSurfStepSizeCmd(0), recombScaleCmd(0), minstepCmd(0),
     makePhononCmd(0), makeChargeCmd(0), lukePhononCmd(0), dirCmd(0),
     lukeFileCmd(0), ivRateModelCmd(0), nielPartitionCmd(0), kvmapCmd(0),
-    fanoStatsCmd(0), kaplanKeepCmd(0), ehCloudCmd(0), recordMinECmd(0), minParCmd(0) {
+    fanoStatsCmd(0), kaplanKeepCmd(0), holeToPhononCmd(0), ehCloudCmd(0), recordMinECmd(0), minParCmd(0) {
   verboseCmd = CreateCommand<G4UIcmdWithAnInteger>("verbose",
 					   "Enable diagnostic messages");
 
@@ -234,6 +235,11 @@ G4CMPConfigMessenger::G4CMPConfigMessenger(G4CMPConfigManager* mgr)
   kaplanKeepCmd->SetParameterName("enable",true,false);
   kaplanKeepCmd->SetDefaultValue(true);
 
+  holeToPhononCmd = CreateCommand<G4UIcmdWithABool>("holeEnergyToPhonons",
+       "Self-trapped hole: kinetic + self-trapping energy as phonons (else local)");
+  holeToPhononCmd->SetParameterName("enable",true,false);
+  holeToPhononCmd->SetDefaultValue(true);
+
   // Commands for Emp Lindhard model
   EmpEDepKCmd = CreateCommand<G4UIcmdWithABool>("/g4cmp/NIELPartition/Empirical/EDepK",
       "Enable or disable energy-dependent k parameter for Emp Lindhard model.");
@@ -290,6 +296,7 @@ G4CMPConfigMessenger::~G4CMPConfigMessenger() {
   delete kvmapCmd; kvmapCmd=0;
   delete fanoStatsCmd; fanoStatsCmd=0;
   delete kaplanKeepCmd; kaplanKeepCmd=0;
+  delete holeToPhononCmd; holeToPhononCmd=0;
   delete ehCloudCmd; ehCloudCmd=0;
   delete lukeFileCmd; lukeFileCmd=0;
   delete ivRateModelCmd; ivRateModelCmd=0;
@@ -377,6 +384,7 @@ void G4CMPConfigMessenger::SetNewValue(G4UIcommand* cmd, G4String value) {
   if (cmd == kvmapCmd) theManager->UseKVSolver(StoB(value));
   if (cmd == fanoStatsCmd) theManager->EnableFanoStatistics(StoB(value));
   if (cmd == kaplanKeepCmd) theManager->KeepKaplanPhonons(StoB(value));
+  if (cmd == holeToPhononCmd) theManager->HoleEnergyToPhonons(StoB(value));
   if (cmd == ivRateModelCmd) theManager->SetIVRateModel(value);
   if (cmd == nielPartitionCmd) theManager->SetNIELPartition(value);
   if (cmd == ehCloudCmd) theManager->CreateChargeCloud(StoB(value));

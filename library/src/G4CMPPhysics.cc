@@ -25,6 +25,8 @@
 //		boundary + track limiter (no time stepper until its charge
 //		sign/mass handle polarons).  h-polaron: track limiter only
 //		(holes self-trap; created at rest).
+// 20261202  I. Hernandez -- Add G4CMPBareToPolaron to bare e- and h+ (acts only
+//		in lattices with LO modes); G4CMPHolePolaronRest on h-polarons.
 
 #include "G4CMPPhysics.hh"
 #include "G4CMPBogoliubovQP.hh"
@@ -34,6 +36,8 @@
 #include "G4CMPDriftHole.hh"
 #include "G4CMPDriftElectronPolaron.hh"
 #include "G4CMPDriftHolePolaron.hh"
+#include "G4CMPBareToPolaron.hh"
+#include "G4CMPHolePolaronRest.hh"
 #include "G4CMPDriftRecombinationProcess.hh"
 #include "G4CMPDriftTrappingProcess.hh"
 #include "G4CMPDriftTrapIonization.hh"
@@ -208,15 +212,24 @@ void G4CMPPhysics::ConstructProcess() {
   AddG4CMPProcess(heTrpI, particle);	// h+ projectile on both traps
   AddG4CMPProcess(hhTrpI, particle);
 
+  // Bare carriers -> polarons, only in lattices with polar LO modes
+  G4VProcess* toPolaron = new G4CMPBareToPolaron;
+  AddG4CMPProcess(toPolaron, edrift);
+  AddG4CMPProcess(toPolaron, hdrift);
+
   // Polarons: plumbing only, no scattering or formation processes yet
   // NOTE: G4CMPTimeStepper treats any non-electron as a hole (sign, mass, L0)
   particle = G4CMPDriftElectronPolaron::Definition();
   AddG4CMPProcess(driftB, particle);
   AddG4CMPProcess(eLimit, particle);
 
-  // Hole polarons self-trap: no transport, limiter only as a safety net
+  // Hole polarons self-trap: no transport, limiter only as a safety net.
+  // At-rest process: Geant4 deletes zero-energy secondaries without one.
   particle = G4CMPDriftHolePolaron::Definition();
   AddG4CMPProcess(eLimit, particle);
+  G4VProcess* hpRest = new G4CMPHolePolaronRest;
+  hpRest->SetVerboseLevel(verboseLevel);
+  particle->GetProcessManager()->AddRestProcess(hpRest);
 
   AddSecondaryProduction();
 }

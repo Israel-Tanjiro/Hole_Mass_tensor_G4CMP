@@ -50,6 +50,7 @@
 // 20261201  I. Hernandez -- Add diagonal hole mass tensor and hole maps
 //		(no valleys; principal axes along lattice axes).
 // 20261201  I. Hernandez -- Add polar LO phonon modes (Froehlich coupling).
+// 20261202  I. Hernandez -- Add hole self-trapping energy (holeSelfTrap).
 
 #ifndef G4LatticeLogical_h
 #define G4LatticeLogical_h
@@ -324,6 +325,10 @@ public:
     return (i>=0 && i<GetNIVDeform()) ? fIVEnergy[i] : 0.;
   }
 
+  // Hole self-trapping (small polaron) energy released at trapping
+  void SetHoleSelfTrapEnergy(G4double e) { fHoleSelfTrap = e; }
+  G4double GetHoleSelfTrapEnergy() const { return fHoleSelfTrap; }
+
   // Polar longitudinal-optical (LO) modes for Froehlich scattering: phonon
   // energy, dimensionless coupling alpha_s, and polarization relative to the
   // crystal c-axis (lattice z): true = E || c, false = E perp c
@@ -448,6 +453,7 @@ private:
   std::vector<G4double> fLOEnergy;	// LO phonon energies (hbar omega)
   std::vector<G4double> fLOAlpha;	// Froehlich couplings alpha_s
   std::vector<G4bool>   fLOParallel;	// true: E || c, false: E perp c
+  G4double fHoleSelfTrap;		// Hole self-trapping energy
 };
 
 // Write lattice structure to output stream

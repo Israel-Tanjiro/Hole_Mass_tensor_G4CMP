@@ -42,6 +42,9 @@ hmass_tensor 6.3 6.3 0.36	# m_perp m_perp m_par(c), per m(electron)
 epsilon 10.26
 # Electron polaron mass 0.300 m0 is not a lattice parameter (particle mass;
 # see docs/DECISIONS.md).
+# Hole small-polaron self-trapping energy, released (as phonons) when the
+# hole self-traps at creation.  CITATION NEEDED.
+holeSelfTrap 0.77 eV
 # Polar LO modes for Froehlich scattering: energy, alpha_s, polarization vs c.
 # alpha_s = Heinz et al., PRL 90, 247401, Table I x sqrt(0.25) (m* = 0.25 m0).
 # Weighted by cos^2(theta_q) (par) or sin^2(theta_q) (perp); alpha_eff = 1.21.

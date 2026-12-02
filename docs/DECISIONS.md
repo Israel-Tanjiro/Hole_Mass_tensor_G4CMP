@@ -44,6 +44,13 @@ One line per decision: date - decision - reason. Newest at the bottom.
 - 2026-12-01 - Absorption of LO phonons not included (rate proportional to N_s; hbar w/kT ~ 2.8e4 at 20 mK). Emission keeps (N_s+1) with N_s from the lattice temperature.
 - 2026-12-01 - Anisotropy by thinning: G4CMPLOPhononRate::Rate() is the sum with unit weights (upper bound); the scattering process (piece 5) samples q and accepts with ModeWeight() = cos^2(theta_q) (par) or sin^2(theta_q) (perp). Exact for the cos^2/sin^2 approximation, keeps the q-angle correlation. DirectionAveragedRate() (weights 1/3, 2/3) is for reference/validation.
 - 2026-12-01 - LO modes in config: `loMode <E> <unit> <alpha_s> par|perp`, one line per mode (sapphire: the six Heinz et al. modes).
+- 2026-12-02 - Electron -> polaron when Ekin < lowest LO energy (48 meV). G4CMP gives carriers (eps_eh - Egap) split by holeFraction (~9 eV each in sapphire), so the LO-emission process is required right after piece 4.
+- 2026-12-02 - Hole self-traps at creation; its kinetic energy + self-trapping energy become real G4CMP phonons (Debye-energy split, downsampled, at the creation point). Switch holeEnergyToPhonons (default true). holeSelfTrap = 0.77 eV in config (CITATION NEEDED). Recombination with a trapped hole releases Egap - 0.77 eV.
+- 2026-12-02 - At conversion keep momentum, E' = p^2/2m* (m* = 0.30 m0); no binding-energy subtraction (weak-coupling self-energy is a band shift). Deposit E_bare - p^2/2m* (<= 8 meV) locally and count it in the energy balance.
+- 2026-12-02 - G4CMPBareToPolaron acts only in lattices with LO modes (polar), and its step length uses no random numbers (0 when due, else DBL_MAX) - adding it to bare e-/h+ leaves Ge/Si results bit-identical (verified).
+- 2026-12-02 - Switch: /g4cmp/holeEnergyToPhonons (env G4CMP_HOLE_TO_PHONONS), default true; lattice keyword holeSelfTrap <E> <unit>.
+- 2026-12-02 - G4CMPHolePolaronRest: at-rest process on h-polarons, acts immediately, no random numbers - Geant4 deletes zero-energy secondaries that have no at-rest process (G4SteppingManager::ProcessSecondariesFromParticleChange), so without it the trapped hole was never tracked and its trap position was lost. Each trapped hole is now one zero-length step at the trap point.
+- 2026-12-02 - Local energy deposits (electron E_bare - E', hole energy when the switch is off or all phonons downsampled away) are proposed as non-ionizing energy, as upstream does in DoAbsorption.
 
 
 ## Open
@@ -54,3 +61,6 @@ One line per decision: date - decision - reason. Newest at the bottom.
 - Citation for eps_perp = 9.2725, eps_par = 11.3486 (~4 K): Krupka et al. 1999, either IEEE Trans. MTT 47, 752 (sapphire tensor 4.2-300 K, likely source) or Meas. Sci. Technol. 10, 387. Values seen quoted in arXiv:quant-ph/0607156; confirm from the original table.
 - In an applied field a polaron follows Geant4's plain charged-particle equation of motion with its particle mass (G4CMPEqEMField, no valley). Irrelevant on a field-free qubit chip; revisit if a bias is ever applied.
 - acDeform_h: replace the placeholder with own DFT value.
+- holeSelfTrap 0.77 eV: citation needed.
+- Trapped holes as persistent objects: Geant4 tracks one particle at a time, so the e-h Onsager attraction and recombination with trapped holes need a per-event registry of trapped-hole positions (filled by G4CMPHolePolaronRest or BareToPolaron), not live tracks. Design with the Onsager piece.
+- Electron conversion uses the track momentum as hbar k: exact for the isotropic Gamma valley (sapphire), not for anisotropic multi-valley electrons (irrelevant while only polar lattices convert).

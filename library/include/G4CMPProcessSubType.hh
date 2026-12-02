@@ -9,6 +9,7 @@
 // 20200331 C. Stanford G4CMP-195:  Add Trapping and Impact subtypes
 // 20200501 G4CMP-196: Need separate processes for A- and D- charge traps
 // 20200504 M. Kelsey -- Remove impact subtype here; set values explicitly
+// 20261202 I. Hernandez -- Add fBareToPolaron, fHolePolaronRest
 
 #ifndef G4CMPProcessSubType_hh
 #define G4CMPProcessSubType_hh 1
@@ -39,7 +40,9 @@ enum G4CMPProcessSubType {
   fQPBoundaryProcess = 318,
   fQPDiffusion = 319,
   fQPLocalTrappingProcess = 320,
-  fQPDiffusionTimeStepper = 321
+  fQPDiffusionTimeStepper = 321,
+  fBareToPolaron = 322,
+  fHolePolaronRest = 323
 };
 
 #endif	/* G4CMPProcessSubType_hh */
