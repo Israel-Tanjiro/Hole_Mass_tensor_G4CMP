@@ -23,3 +23,10 @@ One entry per working session or overnight run: date, who, what changed, tests, 
 - Not done: sapphire config.txt charge section (needs the epsilon and tensor-axis decisions, see DECISIONS Open); native macOS build (Geant4 11 install appears to exist at ~/Geant_11_for_tutorials_install, unverified).
 - Next: piece 2, polaron plumbing from es-polaron-plumbing (ee572328).
 
+## 2026-12-01 (late) - hole-mass axis, epsilon (Israel + Claude)
+- Settled: light hole mass along c; config line must be `hmass_tensor 6.3 6.3 0.36` (V3 working-tree line has it backwards). Recorded as a bug in DECISIONS.
+- Decided: D = 0 in code; scalar epsilon 10.26; epsilon_perp/epsilon_par for the Onsager code.
+- Verified: GetPermittivity() read only in G4CMPInterValleyRate.cc; sqrt(9.2725*11.3486) = 10.258; Onsager radius 81.4 / 90.1 um at 20 mK.
+- New open items: invalid `rhombohedral 4.778 Ang 120 deg` lattice line; Krupka citation (MTT 47, 752 vs MST 10, 387).
+- No code changes.
+

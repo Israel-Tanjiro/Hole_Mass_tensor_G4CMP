@@ -16,12 +16,18 @@ One line per decision: date - decision - reason. Newest at the bottom.
 - 2026-12-01 - Hole MapPtoEkin uses b/(sqrt(b+mc2^2)+mc2) - the upstream form sqrt(b+mc2^2)-mc2 loses ~1e-5 relative at 1 ueV (kT at 20 mK); electron code left as upstream (separate upstream issue).
 - 2026-12-01 - Piece 1 is lattice + reader + tests only; no process uses the hole maps yet - holes self-trap (decision above); wiring is needed only if hot-hole transport before self-trapping matters.
 - 2026-12-01 - Reference build: Geant4 11.3.2 built from source in the cloud workspace, data limited to ENSDFSTATE3.0 (from conda-forge) - CERN data servers unreachable there; enough for phonon and charge examples, not for g4cmpIonize (FTFP_BERT needs G4EMLOW etc.).
+- 2026-12-01 - Hole masses: light mass along c. From the k.p dispersion E(k) = A k_z^2 + B k_perp^2 with z = c (D3d principal axis): m_par = hbar^2/2A ~ 0.36 m0 (along c), m_perp ~ 6.3 m0 (basal plane). G4CMP's crystal frame has z || c (trigonal Cij: C33 axial, C14 = -22.7 GPa) and hmass_tensor is diag(mXX, mYY, mZZ) in that frame with no rotation, so the config line is `hmass_tensor 6.3 6.3 0.36  # m_perp m_perp m_par(c)`.
+- 2026-12-01 - BUG (V3 working-tree config, uncommitted): `hmass_tensor 0.36 6.3 6.3` puts the light mass along x (an a-axis). It copies the Ge electron-valley convention diag(m_l, m_t, m_t), which only works with a valley rotation; holes have none. Fixed on polaron-v10-07 when the sapphire charge section is written.
+- 2026-12-01 - D = 0 in the code: G4CMP supports only a diagonal mass tensor, so trigonal warping of the hole band is neglected. The Ch. 4 vs App. A inconsistency in D stays a thesis question (Open).
+- 2026-12-01 - Scalar `epsilon 10.26` for sapphire = sqrt(eps_perp eps_par) with eps_perp = 9.2725, eps_par = 11.3486 at ~4 K. Point charge in a uniaxial crystal: phi(r) = q / [4 pi eps0 eps_perp sqrt(eps_par) sqrt((x^2+y^2)/eps_perp + z^2/eps_par)]; effective eps is sqrt(eps_perp eps_par) in the basal plane, eps_perp along c. Scalar is currently read only by G4CMPInterValleyRate (unused for sapphire), so it has no effect today. Onsager radius at 20 mK: 81.4 um (in-plane), 90.1 um (along c).
+- 2026-12-01 - New pair-attraction (Onsager) code uses new config keys `epsilon_perp 9.27` and `epsilon_par 11.35` with the exact anisotropic potential above (analytic, no cost). Shockley-Ramo weighting potentials need the anisotropic eps too, but in the field solver (COMSOL/FEniCS), not in G4CMP.
+
 
 ## Open
 - Froehlich alpha: per-mode values sum to ~1.36; defense used ~1.2; a Ch. 4 paragraph says 3-5. Choose one and cite it.
-- D term of the hole k.p Hamiltonian: Ch. 4 vs App. A inconsistency.
+- D term of the hole k.p Hamiltonian: Ch. 4 vs App. A inconsistency (thesis question; code uses D = 0, see above).
 - Electron mass: config has 0.4/0.38/0.38 (anisotropic); check the source (Gamma minimum, near-isotropic).
 - pairEnergy 27 eV and Fano 0.382 for sapphire: confirm references.
-- Sapphire hole tensor axis order: G4CMP lattice frame has the c-axis along z (trigonal Cij: C33 axial, C14 != 0), so V3's `hmass_tensor 0.36 6.3 6.3` puts the distinct mass on x. Should be `6.3 6.3 0.36` (light along c) or `0.36 0.36 6.3` (heavy along c): check the k.p source.
-- G4CMP takes one scalar `epsilon`; sapphire is 9.4 (perp) / 11.6 (par c) at room T and somewhat lower at 4 K (values to confirm). Choose which scalar (and where the anisotropy matters: Onsager radius, impurity scattering).
 - Report upstream: electron MapPtoEkin cancellation at ueV energies; testHVtransform returns 53 "diffs" on the pristine tag.
+- Lattice line `rhombohedral 4.778 Ang 120 deg` (Al2O3 config, also upstream) is not a valid cell: three 120 deg angles give a+b+c = 0, coplanar basis, zero volume. Sapphire: hexagonal a = 4.759 Ang, c = 12.99 Ang, or rhombohedral a = 5.128 Ang, alpha = 55.28 deg. No effect on mass tensor or Cij; affects orienting the crystal by Miller indices in the geometry. Check how G4CMPCrystalGroup/G4LatticePhysical use the basis, then fix (also upstream).
+- Citation for eps_perp = 9.2725, eps_par = 11.3486 (~4 K): Krupka et al. 1999, either IEEE Trans. MTT 47, 752 (sapphire tensor 4.2-300 K, likely source) or Meas. Sci. Technol. 10, 387. Values seen quoted in arXiv:quant-ph/0607156; confirm from the original table.

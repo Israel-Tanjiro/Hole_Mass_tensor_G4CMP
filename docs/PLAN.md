@@ -25,7 +25,8 @@ Hard-coded values: v = 1.1e4 m/s, E_loss = 59.7 meV, six-mode table, masses 0.3 
 - [x] `docs/` created; old notes archived in `docs/history/`
 - [x] `G4CMP_Electron_Sapphire` uncommitted work committed on branch `es-polaron-plumbing`
 - [x] Remove `build/` from git (on the new branch) - branch `polaron-v10-07` never tracked it; build/ in .gitignore
-- [ ] Sapphire `config.txt`: epsilon 9.4 (perp) / 11.6 (par c), no intervalley values
+- [ ] Sapphire `config.txt` charge section (on polaron-v10-07): `hmass_tensor 6.3 6.3 0.36` (light along c), `epsilon 10.26` (scalar, Krupka ~4 K), no intervalley values; bandgap/pairEnergy/Fano/emass after their references are confirmed
+- [ ] Lattice line: replace invalid `rhombohedral 4.778 Ang 120 deg` with a valid sapphire cell (see DECISIONS Open)
 
 **Step 1 - one clean branch on the latest G4CMP (V10-07-01 or develop)**, ported in pieces, each built and tested:
 Branch: `polaron-v10-07` (from tag `g4cmp-V10-07-01`), reference build Geant4 11.3.2.
@@ -38,9 +39,9 @@ Branch: `polaron-v10-07` (from tag `g4cmp-V10-07-01`), reference build Geant4 11
 Drop or postpone: `PolaronFormation` (V1), `ScatteringRateInterface`, `PolaronOpticalScattering`, hopping (negligible at mK), separate polaron boundary process.
 
 New physics:
-- electron-hole Coulomb attraction / geminate recombination (Onsager radius ~80 um at 20 mK for eps_r ~ 10)
+- electron-hole Coulomb attraction / geminate recombination: exact uniaxial potential with new keys `epsilon_perp 9.27`, `epsilon_par 11.35` (Onsager radius 81 um in-plane, 90 um along c, at 20 mK)
 - trapping via existing `G4CMPDriftTrappingProcess`, N_t and sigma_t from config
-- Shockley-Ramo readout: final positions -> Delta n_g = [phi_w(r_e) - phi_w(r_h)]/2 per qubit (geometry from the DXF -> G4CMP pipeline)
+- Shockley-Ramo readout: final positions -> Delta n_g = [phi_w(r_e) - phi_w(r_h)]/2 per qubit (geometry from the DXF -> G4CMP pipeline); weighting potentials from the field solver with anisotropic eps
 
 **Step 2 - validate**
 - each process alone vs a Python reference (single process, monoenergetic source)
