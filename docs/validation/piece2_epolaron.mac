@@ -7,6 +7,6 @@
 /run/initialize
 /tracking/verbose 1
 /gun/particle G4CMPDriftElectronPolaron
-/gun/energy 1 meV
+/gun/energy 0.001 eV
 /gun/direction 0.3 0.4 0.866
 /run/beamOn 3

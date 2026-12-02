@@ -56,6 +56,8 @@ One line per decision: date - decision - reason. Newest at the bottom.
 - 2026-12-02 - G4CMPLOPhononEmission sampling: mode by rate share; |q| log-uniform in [p-p', p+p'] (dGamma/dq ~ 1/q); azimuth uniform; accept with cos^2/sin^2 of q to c; rejection = no change. p' = p - q, E' = E - hbar w exactly. Inactive and RNG-free outside polar lattices; inside, plain discrete step length (no G4CMPVDriftProcess minimum-step override, which would cap the ~10 nm LO mean free path if $G4CMP_MIN_STEP were set). No emission on geometry-limited steps (as Luke).
 - 2026-12-02 - Electron conversion threshold: E < E_LO,min x (1 + 1e-6) (48 neV). Found in validation: mode-energy coincidences (111.3 - 63.3 = 48.0 meV) left electrons at threshold within rounding (~1e-9 accumulated over ~80 emissions), where the 48 meV rate ~ 2 sqrt(u-1) vanishes; they waited up to 7.9 ns and ended at 2e-10 eV. 48 neV << kT(20 mK) = 1.7 ueV.
 
+- 2026-12-02 - Mac target is Geant4 10.7.4 (~/Desktop/geant4Ins); cloud reference stays 11.3.2 - the Geant 11 tutorial install links '-framework AGL', which current macOS SDKs no longer ship (libG4cmp fails to link). Under zsh, geant4.sh and g4cmp_env.sh must be sourced from their own directory.
+- 2026-12-02 - No 'meV' unit strings anywhere Geant4 parses units (config.txt, Dump(), macros) - Geant4 10.7 has no meV in G4UnitsTable (11 does); loMode energies are written in eV. In code, meV stays 1.e-3*eV (CLHEP has no meV symbol).
 
 ## Open
 - D term of the hole k.p Hamiltonian: Ch. 4 vs App. A inconsistency (thesis question; code uses D = 0, see above).

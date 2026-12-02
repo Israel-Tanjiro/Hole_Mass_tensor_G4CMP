@@ -87,3 +87,9 @@ One entry per working session or overnight run: date, who, what changed, tests, 
 - Not done (per NEXT.md): polaron acoustic scattering and the TimeStepper fix (need Israel's decision).
 - To merge: review on the Mac (`git log polaron-v10-07..night/2026-12-02`), then fast-forward polaron-v10-07.
 
+## 2026-12-02 (morning) - Mac build on Geant4 10.7.4 (Israel + Claude)
+- night/2026-12-02 fast-forwarded into polaron-v10-07 and pushed by Israel (92ff6454). Work tree on the Mac: ~/Documents/G4CMP_polaron (git worktree).
+- Mac build against ~/Geant_11_for_tutorials_install failed to link: ld: framework 'AGL' not found (AGL removed from current macOS SDKs). Switched to ~/Desktop/geant4Ins (10.7.4), as the V3 build used. Under zsh, geant4.sh and g4cmp_env.sh only self-locate when sourced from their own directory; without that, CMake still picked up Geant 11 from the shell and the tests could not find Al2O3/config.txt.
+- On 10.7.4: testHoleMassTensor and testPolaronPlumbing 0 failures; testLOPhononRate aborted: unit 'meV' not in the Units Table (10.7 lacks it).
+- Fix: loMode energies in eV in config.txt; G4LatticeLogical::Dump() writes loMode in eV; testLOPhononRate checks the new Dump string; validation macros use 0.001 eV. Cloud (11.3.2): all five tests 0 failures. Mac (10.7.4) rerun pending.
+

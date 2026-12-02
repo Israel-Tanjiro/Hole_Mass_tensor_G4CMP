@@ -69,6 +69,7 @@
 // 20261201  I. Hernandez -- Add polar LO modes (loMode) for Froehlich rate.
 // 20261202  I. Hernandez -- Add hole self-trapping energy (holeSelfTrap).
 // 20261202  I. Hernandez -- Add electron polaron mass (polaronMass_e).
+// 20261202  I. Hernandez -- Dump loMode in eV (no 'meV' unit in Geant4 10.7).
 
 #include "G4LatticeLogical.hh"
 #include "G4CMPPhononKinematics.hh"	// **** THIS BREAKS G4 PORTING ****
@@ -1285,7 +1286,7 @@ void G4LatticeLogical::Dump(std::ostream& os) const {
     os << "# Polar LO modes (Froehlich): energy, alpha_s, E vs. c-axis"
        << std::endl;
     for (G4int i=0; i<NumberOfLOModes(); i++) {
-      os << "loMode " << fLOEnergy[i]/(1.e-3*eV) << " meV " << fLOAlpha[i]
+      os << "loMode " << fLOEnergy[i]/eV << " eV " << fLOAlpha[i]
 	 << (fLOParallel[i] ? " par" : " perp") << std::endl;
     }
   }

@@ -7,6 +7,6 @@
 /gun/particle G4CMPDriftHolePolaron
 /gun/energy 0 eV
 /run/beamOn 2
-/gun/energy 1 meV
+/gun/energy 0.001 eV
 /gun/direction 0 0 1
 /run/beamOn 1

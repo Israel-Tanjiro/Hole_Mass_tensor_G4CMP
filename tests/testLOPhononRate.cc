@@ -186,10 +186,10 @@ void testSapphire() {
 
   std::ostringstream os;
   lat->Dump(os);
-  expect("Dump writes loMode 109 meV 1.025 par",
-	 os.str().find("loMode 109 meV 1.025 par") != std::string::npos);
-  expect("Dump writes loMode 48 meV 0.017 perp",
-	 os.str().find("loMode 48 meV 0.017 perp") != std::string::npos);
+  expect("Dump writes loMode 0.109 eV 1.025 par",
+	 os.str().find("loMode 0.109 eV 1.025 par") != std::string::npos);
+  expect("Dump writes loMode 0.048 eV 0.017 perp",
+	 os.str().find("loMode 0.048 eV 0.017 perp") != std::string::npos);
 
   if (verbose>1) {
     G4cout << "     Sapphire, 20 mK: E [eV]  Gamma_max [1/ps]  Gamma_avg [1/ps]"
