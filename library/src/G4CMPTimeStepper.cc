@@ -50,7 +50,7 @@
 // 20261202  I. Hernandez -- Electron polarons: own mass, l0_ep and negative charge
 //		(previously treated as holes).
 // 20261202  I. Hernandez -- Holes with an anisotropic mass tensor: field step
-//		limit 0.01 v^2/|M^-1 eE| (turning of the velocity).
+//		limit 0.1 v^2/|M^-1 eE| (turning of the velocity).
 
 #include "G4CMPTimeStepper.hh"
 #include "G4CMPConfigManager.hh"
@@ -182,12 +182,13 @@ G4double G4CMPTimeStepper::GetMeanFreePath(const G4Track& aTrack, G4double,
 
     // Hole with an anisotropic mass tensor: velocity turns through small
     // |v| when the light-mass component reverses; keep the turning angle per
-    // step <~ 0.01 rad (radius of curvature v^2/|a|, a = M^-1 eE)
+    // step <~ 0.1 rad (radius of curvature v^2/|a|, a = M^-1 eE).  0.01 rad:
+    // field + Luke balance 9e-10 but ~4x slower; 0.1 rad: 9e-8; 0.3: 3e-7.
     if (IsHole() && theLattice->HasHoleMassTensor()) {
       G4ThreeVector Floc = GetLocalDirection(eplus*fieldVector);
       theLattice->RotateToLattice(Floc);
       const G4double amag = (theLattice->GetHoleMInvTensor()*Floc).mag();
-      mfpEstop = std::max(0.01*vtrk*vtrk/amag, 1e-10*m);
+      mfpEstop = std::max(0.1*vtrk*vtrk/amag, 1e-10*m);
     }
 
     if (verboseLevel>1)
