@@ -1,5 +1,5 @@
 # S3_flyby: 80 ueV e-polaron from (-50, 20, 0) um along +x past a trapped charge at the origin (basal plane), zero applied field, 0.1 um steps; polaron positions within 100 um; constants: eps_perp 9.2725 eps_par 11.3486 eps 10.26 R_cut_um 244.2996373 r_cap_nm 1.8 Egap_eV 9.1 E_ST_eV 0.77 m*c2_eV 153299.673
-# commit 0c2db021
+# commit 8a208ad1
 # geant4 11.3.2
 # seed 1006
 case,step,t_ns,x_um,y_um,z_um,KE_ueV

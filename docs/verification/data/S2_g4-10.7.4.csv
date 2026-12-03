@@ -1,5 +1,5 @@
 # S2: e-polarons from the centre, isotropic directions, no field: path length to the first Luke emission (emitted = 1) or to the surface (emitted = 0, censored); constants: m*c2_eV 153299.673 vL_m_s 11200 l0_ep_um 4.07808609
-# commit 0c2db021
+# commit 8a208ad1
 # geant4 10.7.4
 # seed 1005
 E_ueV,event,path_um,emitted

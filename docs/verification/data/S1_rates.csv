@@ -1,5 +1,5 @@
 # S1_rates: G4CMPLOPhononRate at 20 mK: per-mode unit-weight rates (columns named by mode energy in meV), total (unit weights) and direction-averaged (1/3 E||c, 2/3 E perp c)
-# commit 0c2db021
+# commit 8a208ad1
 # geant4 11.3.2
 # seed 1004
 E_eV,r109_per_ps,r63.3_per_ps,r112_per_ps,r78.1_per_ps,r59.7_per_ps,r48_per_ps,total_per_ps,diravg_per_ps

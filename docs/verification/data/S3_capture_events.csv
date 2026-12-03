@@ -1,5 +1,5 @@
 # S3_capture_events: same configuration, per event: released energy at capture, Luke phonon energy, deposits, U0 (polaron potential energy at the start, cutoff-shifted) and the outcome; E0 = Egap - E_ST + KE0 + U0; constants: eps_perp 9.2725 eps_par 11.3486 eps 10.26 R_cut_um 244.2996373 r_cap_nm 1.8 Egap_eV 9.1 E_ST_eV 0.77 m*c2_eV 153299.673
-# commit 0c2db021
+# commit 8a208ad1
 # geant4 11.3.2
 # seed 1006
 event,KE0_ueV,U0_ueV,E_luke_ueV,E_deposit_ueV,E_release_eV,captured,bound,n_luke

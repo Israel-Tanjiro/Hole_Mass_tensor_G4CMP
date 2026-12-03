@@ -1,5 +1,5 @@
 # P3: per electron at conversion to a polaron (same run as P1): bare energy E, polaron energy E' (momentum kept: E' = (m/m*) E, m = 0.25, m* = 0.30), time of conversion
-# commit 0c2db021
+# commit 8a208ad1
 # geant4 10.7.4
 # seed 1003
 event,t_conv_ps,E_conv_meV,E_polaron_meV

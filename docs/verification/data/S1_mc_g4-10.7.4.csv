@@ -1,5 +1,5 @@
 # S1_mc: fixed-energy bare e-, isotropic directions, LO only: time to the first LO attempt (rate = unit-weight total) and whether it was accepted (acceptance x unit-weight total = direction-averaged rate)
-# commit 0c2db021
+# commit 8a208ad1
 # geant4 10.7.4
 # seed 1004
 E_eV,event,t_first_ps,accepted
