@@ -1,0 +1,7 @@
+# vdrift_one.mac -- one field value {E} V/cm, along z then along x (from vdrift.mac)
+/sapphire/fieldVcm 0 0 {E}
+/sapphire/output/tag {P}_z_{E}
+/run/beamOn 50
+/sapphire/fieldVcm {E} 0 0
+/sapphire/output/tag {P}_x_{E}
+/run/beamOn 50

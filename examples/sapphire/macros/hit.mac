@@ -1,0 +1,22 @@
+# hit.mac -- full chain from an energy deposit: e-h pairs (Gaussian cloud,
+# sigma 1 um) -> LO cascade -> polarons -> drift / trapping / recombination,
+# 100 V/cm along z
+#   ./g4cmpSapphire macros/hit.mac
+#   python3 plots/plot_chain.py hit
+# Note: electron polarons that stay near the hole cloud orbit it (Coulomb),
+# with small steps; larger energies (more holes) run much longer.
+/control/verbose 1
+/run/verbose 0
+/random/setSeeds 20261203 3
+/sapphire/output/prefix hit
+/sapphire/output/stepStride 20
+/sapphire/maxTime 100 ns
+/run/initialize
+
+/sapphire/gunMode hit
+/sapphire/hitEnergy 1 keV
+/sapphire/hitSigma 1 um
+/gun/position 0 0 0 mm
+/sapphire/fieldVcm 0 0 100
+/sapphire/output/tag hit_1keV_100Vcm
+/run/beamOn 20

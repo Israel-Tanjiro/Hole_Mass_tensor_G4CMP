@@ -1,0 +1,27 @@
+# vdrift.mac -- drift velocity vs field for electron polarons and bare holes,
+# field along z (parallel to c) and along x (perpendicular to c)
+#   ./g4cmpSapphire macros/vdrift.mac
+#   python3 plots/plot_vdrift.py vdrift
+# Takes a while for bare holes at high field (small steps where the light-mass
+# velocity component turns); reduce the event count in vdrift_one.mac if needed.
+/control/verbose 1
+/run/verbose 0
+/random/setSeeds 20261203 2
+/sapphire/output/prefix vdrift
+/sapphire/output/steps false
+# Velocity = displacement along E / time, so tracks need not reach an electrode
+/sapphire/maxTime 200 ns
+/sapphire/isotropic true
+/run/initialize
+
+/gun/particle G4CMPDriftElectron
+/gun/energy 1 eV
+/control/alias P e-
+/control/foreach macros/vdrift_one.mac E "1 3 10 30 100 300 1000"
+
+/g4cmp/holeSelfTrapping false
+/gun/particle G4CMPDriftHole
+/gun/energy 0.001 eV
+/control/alias P h+bare
+/control/foreach macros/vdrift_one.mac E "1 3 10 30 100 300 1000"
+/g4cmp/holeSelfTrapping true

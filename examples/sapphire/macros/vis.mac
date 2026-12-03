@@ -1,0 +1,36 @@
+# vis.mac -- live view (interactive session: ./g4cmpSapphire)
+# Needs an OpenGL driver in your Geant4 build (/vis/list shows them).
+/control/verbose 1
+/run/verbose 0
+/tracking/verbose 0
+
+/sapphire/fieldVcm 0 0 100
+/run/initialize
+
+/vis/open OGL 800x800-0+0
+/vis/viewer/set/autoRefresh false
+/vis/drawVolume
+/vis/viewer/set/style surface
+/vis/viewer/set/hiddenMarker true
+/vis/viewer/set/viewpointThetaPhi 70 20 deg
+/vis/viewer/zoomTo 1.5
+/vis/scene/add/axes 0 0 0 1 mm
+/vis/scene/add/trajectories smooth
+/vis/modeling/trajectories/create/drawByParticleID
+/vis/modeling/trajectories/drawByParticleID-0/set G4CMPDriftElectron blue
+/vis/modeling/trajectories/drawByParticleID-0/set G4CMPDriftHole red
+/vis/modeling/trajectories/drawByParticleID-0/set G4CMPDriftElectronPolaron cyan
+/vis/modeling/trajectories/drawByParticleID-0/set G4CMPDriftHolePolaron magenta
+/vis/modeling/trajectories/drawByParticleID-0/default/setDrawStepPts false
+/vis/scene/endOfEventAction accumulate 100
+/vis/viewer/set/autoRefresh true
+
+# Try:  /gun/particle G4CMPDriftHole     /g4cmp/holeSelfTrapping false
+#       /gun/energy 0.01 eV               /sapphire/isotropic true
+#       /sapphire/fieldVcm 100 0 0       /run/beamOn 10
+/gun/particle G4CMPDriftElectron
+/gun/energy 1 eV
+/sapphire/isotropic true
+/sapphire/output/prefix vis
+/sapphire/output/stepStride 10
+/run/beamOn 5

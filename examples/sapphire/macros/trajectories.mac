@@ -1,0 +1,52 @@
+# trajectories.mac -- paths of e-, h+ and polarons, with and without field
+# (Energies in eV: Geant4 10.7 has no meV unit.)
+#   ./g4cmpSapphire macros/trajectories.mac
+#   python3 plots/plot_trajectories.py traj
+# Field along z (normal to the electrodes, along c by default).
+/control/verbose 1
+/run/verbose 0
+/random/setSeeds 20261203 1
+/sapphire/output/prefix traj
+/sapphire/output/stepStride 20
+/sapphire/isotropic true
+/run/initialize
+
+# 1. Electron, 1 eV: LO cascade (ps) -> electron polaron -> drift
+/gun/particle G4CMPDriftElectron
+/gun/energy 1 eV
+/sapphire/fieldVcm 0 0 0
+/sapphire/output/tag e-_0Vcm
+/run/beamOn 10
+/sapphire/fieldVcm 0 0 100
+/sapphire/output/tag e-_100Vcm
+/run/beamOn 10
+
+# 2. Electron polaron directly, 1 meV
+/gun/particle G4CMPDriftElectronPolaron
+/gun/energy 0.001 eV
+/sapphire/fieldVcm 0 0 0
+/sapphire/output/tag epol_0Vcm
+/run/beamOn 10
+/sapphire/fieldVcm 0 0 100
+/sapphire/output/tag epol_100Vcm
+/run/beamOn 10
+
+# 3. Hole, default: self-traps at creation (hole polaron at rest)
+/gun/particle G4CMPDriftHole
+/gun/energy 0.01 eV
+/sapphire/fieldVcm 0 0 100
+/sapphire/output/tag h+_selftrap_100Vcm
+/run/beamOn 10
+
+# 4. Bare hole (self-trapping off), mass tensor, 10 meV
+/g4cmp/holeSelfTrapping false
+/sapphire/fieldVcm 0 0 0
+/sapphire/output/tag h+bare_0Vcm
+/run/beamOn 10
+/sapphire/fieldVcm 0 0 100
+/sapphire/output/tag h+bare_100Vcm
+/run/beamOn 10
+/sapphire/fieldVcm 100 0 0
+/sapphire/output/tag h+bare_100Vcm_x
+/run/beamOn 10
+/g4cmp/holeSelfTrapping true
