@@ -28,6 +28,7 @@ and not to an older one; it is searched before the rpath.
 | `./g4cmpSapphire` | interactive session with the live viewer (`macros/vis.mac`, OpenGL) | — |
 | `./g4cmpSapphire macros/trajectories.mac` | e⁻, e⁻ polaron, self-trapping hole, bare hole; 0 and 100 V/cm (~1 min) | `python3 plots/plot_trajectories.py traj` |
 | `./g4cmpSapphire macros/vdrift.mac` | drift velocity, 1–1000 V/cm, E ∥ c and E ⊥ c (long for bare holes at high field) | `python3 plots/plot_vdrift.py vdrift` |
+| `./g4cmpSapphire macros/spot.mac` | bare holes from a point source, c in the electrode plane: landing spot without and with Luke (~13 min) | `python3 plots/plot_spot.py spot` |
 | `./g4cmpSapphire macros/hit.mac` | 1 keV deposit, 100 V/cm, 20 events (~10 min) | `python3 plots/plot_chain.py hit` |
 
 The plots go to `figures/<name>.png` and `.pdf`. Each script prints its

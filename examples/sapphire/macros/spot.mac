@@ -1,0 +1,32 @@
+# spot.mac -- where bare holes land on the top electrode from a point source
+# (the sapphire analogue of the Ge valley picture). c axis in the electrode
+# plane (along x), field 100 V/cm along z, holes 1 meV with isotropic
+# directions, self-trapping off.  First without scattering (ballistic: the
+# outline is an ellipse elongated along c, axis ratio sqrt(m_perp/m_par) =
+# 4.18), then with Luke emission.
+#   ./g4cmpSapphire macros/spot.mac        (~10 min ballistic + Luke part)
+#   python3 plots/plot_spot.py spot
+# With /sapphire/cAxis normal (c along the field) the spot is a circle.
+# Electron polarons are isotropic: always a circle.
+/control/verbose 1
+/run/verbose 0
+/random/setSeeds 20261203 4
+/sapphire/cAxis inplane
+/sapphire/output/prefix spot
+/sapphire/output/steps false
+/sapphire/isotropic true
+/run/initialize
+
+/g4cmp/holeSelfTrapping false
+/gun/particle G4CMPDriftHole
+/gun/position 0 0 0 mm
+/gun/energy 0.001 eV
+/sapphire/fieldVcm 0 0 100
+
+/process/inactivate G4CMPLukeScattering G4CMPDriftHole
+/sapphire/output/tag noLuke
+/run/beamOn 300
+/process/activate G4CMPLukeScattering G4CMPDriftHole
+/sapphire/output/tag Luke
+/run/beamOn 300
+/g4cmp/holeSelfTrapping true
