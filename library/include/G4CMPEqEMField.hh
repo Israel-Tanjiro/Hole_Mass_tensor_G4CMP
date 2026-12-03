@@ -19,6 +19,7 @@
 // 20170525  Add default "rule of five" copy/move operators
 // 20210920  Add verbosity with access to be used by G4CMPFieldManager
 // 20260520 Add a check for G4CMP particle.
+// 20261202  I. Hernandez -- EvaluateHoleRhs(): holes with an anisotropic mass tensor.
 
 #ifndef G4CMPEqEMField_hh
 #define G4CMPEqEMField_hh
@@ -67,6 +68,10 @@ public:
 			 G4double dydx[]) const;
   // Given the value of the electromagnetic field, this function 
   // calculates the value of the derivative dydx.
+
+  // Holes with an anisotropic mass tensor (called from EvaluateRhsGivenB)
+  void EvaluateHoleRhs(const G4double y[], const G4double field[],
+		       G4double dydx[]) const;
 
   // Is a G4CMP particle (hole or electron)?
   void SetG4CMPChargeCarrier(G4bool val) { isG4CMPChargeCarrier = val; }

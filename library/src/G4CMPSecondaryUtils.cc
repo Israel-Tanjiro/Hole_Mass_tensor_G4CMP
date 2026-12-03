@@ -17,6 +17,8 @@
 // 20250508 G4CMP-480 -- Apply correct transforms for k->Vg mapping.
 // 20250212 G4CMP-581 -- Change CreatePhonon error to JustWarning(); add
 //		missing CreateQP() call in CreateSecondary.
+// 20261202  I. Hernandez -- Holes with an anisotropic mass tensor: effective
+//		mass from the band momentum at creation.
 
 #include "G4CMPSecondaryUtils.hh"
 #include "G4CMPDriftHole.hh"
@@ -182,6 +184,10 @@ G4Track* G4CMP::CreateChargeCarrier(const G4Track& track, G4int charge,
   if (charge > 0) {
     theCarrier  = G4CMPDriftHole::Definition();
     carrierMass = lat->GetHoleMass();
+    if (lat->HasHoleMassTensor() && Ekin > 0.) {	// |p| on the band
+      G4ThreeVector plocal = lat->MapEkintoP_hole(GetLocalDirection(touch,pdir),Ekin);
+      carrierMass = lat->GetHoleEffectiveMass(plocal);
+    }
   } else {
     theCarrier  = G4CMPDriftElectron::Definition();
     // If electron wasn't given a valley, use best alignment with momentum

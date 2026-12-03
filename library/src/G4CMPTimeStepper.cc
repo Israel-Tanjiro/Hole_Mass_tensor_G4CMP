@@ -49,6 +49,8 @@
 // 20250616 M. Kelsey -- Rename MFP variables to be more descriptive.
 // 20261202  I. Hernandez -- Electron polarons: own mass, l0_ep and negative charge
 //		(previously treated as holes).
+// 20261202  I. Hernandez -- Holes with an anisotropic mass tensor: field step
+//		limit 0.01 v^2/|M^-1 eE| (turning of the velocity).
 
 #include "G4CMPTimeStepper.hh"
 #include "G4CMPConfigManager.hh"
@@ -177,6 +179,16 @@ G4double G4CMPTimeStepper::GetMeanFreePath(const G4Track& aTrack, G4double,
 		     : theLattice->GetHoleMass());
     G4double stopX = mass*vtrk/(2.*eplus*fieldVector.mag());
     mfpEstop = std::max(stopX/100., 1e-10*m);
+
+    // Hole with an anisotropic mass tensor: velocity turns through small
+    // |v| when the light-mass component reverses; keep the turning angle per
+    // step <~ 0.01 rad (radius of curvature v^2/|a|, a = M^-1 eE)
+    if (IsHole() && theLattice->HasHoleMassTensor()) {
+      G4ThreeVector Floc = GetLocalDirection(eplus*fieldVector);
+      theLattice->RotateToLattice(Floc);
+      const G4double amag = (theLattice->GetHoleMInvTensor()*Floc).mag();
+      mfpEstop = std::max(0.01*vtrk*vtrk/amag, 1e-10*m);
+    }
 
     if (verboseLevel>1)
       G4cout << "TS field stopping mfpEstop " << mfpEstop/m << " m" << G4endl;

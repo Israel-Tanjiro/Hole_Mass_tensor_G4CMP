@@ -32,6 +32,8 @@
 // 20261014 G4CMP-684 -- Remove obsolete G4PhononTrackMap.hh before G4 11.5.
 // 20261113 G4CMP-688 -- Fix shadowed declaration of data member in
 //               G4UserStackingAction.hh.
+// 20261202  I. Hernandez -- Holes with an anisotropic mass tensor: effective
+//		mass and band speed (UseGivenVelocity).
 // 20261201  I. Hernandez -- Polarons: lattice lookup, kill outside lattice, track
 //		info.  Mass stays the particle default (no lattice value yet).
 
@@ -183,6 +185,19 @@ void G4CMPStackingAction::SetChargeCarrierMass(const G4Track* aTrack) const {
   G4ThreeVector pdir = aTrack->GetMomentumDirection();
   G4double ekin = aTrack->GetKineticEnergy();
   G4ThreeVector p = theLattice->MapEkintoP(iv,GetLocalDirection(pdir),ekin);
+
+  // Hole with an anisotropic mass tensor: momentum on the band, effective
+  // mass and band speed (as G4CMPVDriftProcess::FillParticleChange)
+  if (G4CMP::IsHole(aTrack) && theLattice->HasHoleMassTensor() && ekin > 0.) {
+    const G4ThreeVector ph = theLattice->MapEkintoP_hole(GetLocalDirection(pdir), ekin);
+    G4DynamicParticle* dynh =
+      const_cast<G4DynamicParticle*>(aTrack->GetDynamicParticle());
+    dynh->SetMass(theLattice->GetHoleEffectiveMass(ph)*c_squared);
+    G4Track* trk = const_cast<G4Track*>(aTrack);
+    trk->SetVelocity(theLattice->MapPtoV_hole(ph).mag());
+    trk->UseGivenVelocity(true);
+    return;
+  }
 
   G4double mass = 
     G4CMP::IsHole(aTrack) ? theLattice->GetHoleMass() :

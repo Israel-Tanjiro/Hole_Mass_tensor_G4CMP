@@ -13,6 +13,8 @@
 // 20170917  Add interface for threshold identification
 // 20240207  Replacing wave vector with speed to Emission calculations
 // 20261202  I. Hernandez -- Electron polarons: isotropic k = p/hbar, polaron mass, l0_ep.
+// 20261202  I. Hernandez -- Holes with an anisotropic mass tensor: k in the
+//		Herring-Vogt frame.
 
 #include "G4CMPLukeEmissionRate.hh"
 #include "G4CMPGeometryUtils.hh"
@@ -51,7 +53,9 @@ G4double G4CMPLukeEmissionRate::Rate(const G4Track& aTrack) const {
     // l0 = l0*pow(theLattice->GetElectronMass(),3)/(pow(mass,3));
   } else if (G4CMP::IsHole(aTrack)) {
     l0 = theLattice->GetHoleScatter();
-    ktrk = GetLocalWaveVector(aTrack);
+    ktrk = (theLattice->HasHoleMassTensor()	// Herring-Vogt frame
+	    ? theLattice->HoleEllipsoidalToSpherical(theLattice->MapPtoK_hole(ptrk))
+	    : GetLocalWaveVector(aTrack));
     mass = theLattice->GetHoleMass();
   } else if (G4CMP::IsElectronPolaron(aTrack)) {	// Isotropic, no valley
     l0 = theLattice->GetElectronPolaronScatter();

@@ -108,6 +108,8 @@ G4CMPVDriftProcess::FillParticleChange(G4int ivalley, const G4ThreeVector& p) {
     if (IsPolaron()) {		// Stable at ueV energies
       const G4double p2 = p.mag2();
       energy = p2/(sqrt(p2 + massc2*massc2) + massc2);
+    } else if (IsHole() && theLattice->HasHoleMassTensor()) {
+      energy = theLattice->MapPtoEkin_hole(GetLocalDirection(p));
     } else {
       energy = sqrt(p.mag2() + massc2*massc2) - massc2;
     }
@@ -128,6 +130,14 @@ void G4CMPVDriftProcess::FillParticleChange(G4int ivalley, G4double Ekin,
   if (IsElectron()) {		// Geant4 wants mc^2, not plain mass
     G4double meff = theLattice->GetElectronEffectiveMass(ivalley,GetLocalDirection(v));
     aParticleChange.ProposeMass(meff*c_squared);
+  } else if (IsHole() && theLattice->HasHoleMassTensor() && Ekin > 0.) {
+    // v is the momentum direction here.  Momentum on the band for (dir, Ekin);
+    // m_eff makes Geant4's |p| = sqrt(E^2 + 2 E m_eff) equal to it.  Band
+    // speed given to Geant4 (it would otherwise use p/E_total with m_eff).
+    const G4ThreeVector plocal =
+      theLattice->MapEkintoP_hole(GetLocalDirection(v), Ekin);
+    aParticleChange.ProposeMass(theLattice->GetHoleEffectiveMass(plocal)*c_squared);
+    aParticleChange.ProposeVelocity(theLattice->MapPtoV_hole(plocal).mag());
   }
 }
 

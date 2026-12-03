@@ -69,6 +69,8 @@
 // 20261201  I. Hernandez -- Polarons: Is*Polaron(); wave vector, kinetic energy
 //		and recoil handled as holes (no valley).
 // 20261202  I. Hernandez -- Add GetElectronPolaronMass() (lattice value or particle default).
+// 20261202  I. Hernandez -- Holes with an anisotropic mass tensor: kinetic energy
+//		and velocity vector from the hole band maps.
 
 #include "G4CMPProcessUtils.hh"
 #include "G4CMPDriftElectron.hh"
@@ -408,6 +410,8 @@ G4CMPProcessUtils::GetLocalVelocityVector(const G4Track& track) const {
 
   if (G4CMP::IsElectron(track)) {
     vel = theLattice->MapPtoV_el(GetValleyIndex(track),GetLocalMomentum(track));
+  } else if (G4CMP::IsHole(track) && theLattice && theLattice->HasHoleMassTensor()) {
+    vel = theLattice->MapPtoV_hole(GetLocalMomentum(track));
   } else {
     vel = track.CalculateVelocity() * track.GetMomentumDirection();
     RotateToLocalDirection(vel);
@@ -491,6 +495,8 @@ G4double G4CMPProcessUtils::GetKineticEnergy(const G4Track &track) const {
     G4ThreeVector ptrk = GetLocalMomentum(track);
     return GetLattice()->MapPtoEkin(GetValleyIndex(track), ptrk);
   } else if (G4CMP::IsHole(track)) {
+    if (GetLattice() && GetLattice()->HasHoleMassTensor())
+      return GetLattice()->MapPtoEkin_hole(GetLocalMomentum(track));
     return track.GetKineticEnergy();
   } else if (G4CMP::IsPhonon(track)) {
     return track.GetKineticEnergy();

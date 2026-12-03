@@ -48,6 +48,7 @@
 // 20260606  G4CMP-578: Add macro command for pprimary phonon energy.
 // 20260903  G4CMP-517: Add macro command for recombination MFP scaling.
 // 20261202  I. Hernandez -- Add /g4cmp/holeEnergyToPhonons, loEnergyToPhonons.
+// 20261202  I. Hernandez -- Add /g4cmp/holeSelfTrapping.
 // 20261202  I. Hernandez -- Add /g4cmp/coulombCutoff, /g4cmp/polaronMaxTime.
 
 #include "G4CMPConfigMessenger.hh"
@@ -74,7 +75,7 @@ G4CMPConfigMessenger::G4CMPConfigMessenger(G4CMPConfigManager* mgr)
     tempCmd(0), pSurfStepSizeCmd(0), recombScaleCmd(0), minstepCmd(0),
     makePhononCmd(0), makeChargeCmd(0), lukePhononCmd(0), dirCmd(0),
     lukeFileCmd(0), ivRateModelCmd(0), nielPartitionCmd(0), kvmapCmd(0),
-    fanoStatsCmd(0), kaplanKeepCmd(0), holeToPhononCmd(0), loToPhononCmd(0), ehCloudCmd(0), recordMinECmd(0), minParCmd(0) {
+    fanoStatsCmd(0), kaplanKeepCmd(0), holeToPhononCmd(0), holeSelfTrapCmd(0), loToPhononCmd(0), ehCloudCmd(0), recordMinECmd(0), minParCmd(0) {
   verboseCmd = CreateCommand<G4UIcmdWithAnInteger>("verbose",
 					   "Enable diagnostic messages");
 
@@ -241,6 +242,11 @@ G4CMPConfigMessenger::G4CMPConfigMessenger(G4CMPConfigManager* mgr)
   holeToPhononCmd->SetParameterName("enable",true,false);
   holeToPhononCmd->SetDefaultValue(true);
 
+  holeSelfTrapCmd = CreateCommand<G4UIcmdWithABool>("holeSelfTrapping",
+       "Holes self-trap at creation in polar lattices (else drift as bare holes)");
+  holeSelfTrapCmd->SetParameterName("enable",true,false);
+  holeSelfTrapCmd->SetDefaultValue(true);
+
   loToPhononCmd = CreateCommand<G4UIcmdWithABool>("loEnergyToPhonons",
        "Emitted LO phonon energy as acoustic phonons (else local deposit)");
   loToPhononCmd->SetParameterName("enable",true,false);
@@ -311,6 +317,7 @@ G4CMPConfigMessenger::~G4CMPConfigMessenger() {
   delete fanoStatsCmd; fanoStatsCmd=0;
   delete kaplanKeepCmd; kaplanKeepCmd=0;
   delete holeToPhononCmd; holeToPhononCmd=0;
+  delete holeSelfTrapCmd; holeSelfTrapCmd=0;
   delete loToPhononCmd; loToPhononCmd=0;
   delete coulombCutCmd; coulombCutCmd=0;
   delete polMaxTimeCmd; polMaxTimeCmd=0;
@@ -402,6 +409,7 @@ void G4CMPConfigMessenger::SetNewValue(G4UIcommand* cmd, G4String value) {
   if (cmd == fanoStatsCmd) theManager->EnableFanoStatistics(StoB(value));
   if (cmd == kaplanKeepCmd) theManager->KeepKaplanPhonons(StoB(value));
   if (cmd == holeToPhononCmd) theManager->HoleEnergyToPhonons(StoB(value));
+  if (cmd == holeSelfTrapCmd) theManager->HoleSelfTrapping(StoB(value));
   if (cmd == loToPhononCmd) theManager->LOEnergyToPhonons(StoB(value));
   if (cmd == coulombCutCmd)
     theManager->SetCoulombCutoff(coulombCutCmd->GetNewDoubleValue(value));

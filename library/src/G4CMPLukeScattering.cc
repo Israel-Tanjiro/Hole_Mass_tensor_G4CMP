@@ -52,6 +52,8 @@
 // 20261202  I. Hernandez -- Electron polarons emit LA phonons only (scalar
 //		deformation potential); bare carriers keep the DOS choice.
 
+// 20261202  I. Hernandez -- Holes with an anisotropic mass tensor: Herring-Vogt
+//		frame k_HV = (M/m_h)^-1/2 P_Q/hbar, as for electrons.
 #include "G4CMPLukeScattering.hh"
 #include "G4CMPConfigManager.hh"
 #include "G4CMPDriftElectron.hh"
@@ -148,6 +150,11 @@ G4VParticleChange* G4CMPLukeScattering::PostStepDoIt(const G4Track& aTrack,
     ktrk = lat->EllipsoidalToSphericalTranformation(iValley, ktrk);
     mass = lat->GetElectronMass();
     Etrk = lat->MapPtoEkin(iValley, ptrk);
+  } else if (IsHole() && lat->HasHoleMassTensor()) {
+    // Herring-Vogt frame (lattice axes) where the hole mass is isotropic m_h
+    ktrk = lat->HoleEllipsoidalToSpherical(lat->MapPtoK_hole(ptrk));
+    mass = lat->GetHoleMass();
+    Etrk = lat->MapPtoEkin_hole(ptrk);
   } else if (IsHole()) {
     ktrk = GetLocalWaveVector(aTrack);
     mass = lat->GetHoleMass();
@@ -246,7 +253,14 @@ G4VParticleChange* G4CMPLukeScattering::PostStepDoIt(const G4Track& aTrack,
     // Make sure energy is conserved
     Erecoil = Etrk - Ephonon;
 
-    if (IsHole() || IsElectronPolaron()) {
+    if (IsHole() && lat->HasHoleMassTensor()) {
+      // Phonon and recoil out of the Herring-Vogt frame (to local), recoil
+      // |p| from energy conservation on the hole band
+      qvec = lat->HoleSphericalToEllipsoidal(qvec);
+      qvec = qmag * qvec.unit();
+      precoil = lat->MapKtoP_hole(lat->HoleSphericalToEllipsoidal(k_recoil));
+      precoil = lat->MapEkintoP_hole(precoil, Erecoil);
+    } else if (IsHole() || IsElectronPolaron()) {
       precoil = k_recoil * hbarc;
     } else {
       // Rotating phonon wavevector out of valley frame into solid frame

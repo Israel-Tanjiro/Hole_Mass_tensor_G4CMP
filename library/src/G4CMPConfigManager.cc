@@ -56,6 +56,7 @@
 // 20260707  G4CMP-641: Use new RegisterCustomModel() for Physics in G4 11.4.2+
 // 20260903  G4CMP-517: Add scale factor for recombination MFP limit
 // 20261202  I. Hernandez -- Add holeEnergyToPhonons ($G4CMP_HOLE_TO_PHONONS).
+// 20261202  I. Hernandez -- Add holeSelfTrapping ($G4CMP_HOLE_SELF_TRAPPING).
 // 20261202  I. Hernandez -- Add loEnergyToPhonons ($G4CMP_LO_TO_PHONONS).
 // 20261202  I. Hernandez -- Add coulombCutoff ($G4CMP_COULOMB_CUTOFF in um).
 // 20261202  I. Hernandez -- Add polaronMaxTime ($G4CMP_POLARON_MAX_TIME in ns).
@@ -136,6 +137,7 @@ G4CMPConfigManager::G4CMPConfigManager()
     fanoEnabled(getenv("G4CMP_FANO_ENABLED")?atoi(getenv("G4CMP_FANO_ENABLED")):1),
     kaplanKeepPh(getenv("G4CMP_KAPLAN_KEEP")?atoi(getenv("G4CMP_KAPLAN_KEEP")):true),
     holeToPhonons(getenv("G4CMP_HOLE_TO_PHONONS")?atoi(getenv("G4CMP_HOLE_TO_PHONONS")):true),
+    holeSelfTrap(getenv("G4CMP_HOLE_SELF_TRAPPING")?atoi(getenv("G4CMP_HOLE_SELF_TRAPPING")):true),
     loToPhonons(getenv("G4CMP_LO_TO_PHONONS")?atoi(getenv("G4CMP_LO_TO_PHONONS")):true),
     coulombCutoff(getenv("G4CMP_COULOMB_CUTOFF")?strtod(getenv("G4CMP_COULOMB_CUTOFF"),0)*um:-1.),
     polaronMaxTime(getenv("G4CMP_POLARON_MAX_TIME")?strtod(getenv("G4CMP_POLARON_MAX_TIME"),0)*ns:1.*ms),
@@ -186,7 +188,8 @@ G4CMPConfigManager::G4CMPConfigManager(const G4CMPConfigManager& master)
     pSurfStepSize(master.pSurfStepSize), recombScale(master.recombScale),
     useKVsolver(master.useKVsolver),
     fanoEnabled(master.fanoEnabled), kaplanKeepPh(master.kaplanKeepPh),
-    holeToPhonons(master.holeToPhonons), loToPhonons(master.loToPhonons),
+    holeToPhonons(master.holeToPhonons), holeSelfTrap(master.holeSelfTrap),
+    loToPhonons(master.loToPhonons),
     coulombCutoff(master.coulombCutoff), polaronMaxTime(master.polaronMaxTime),
     chargeCloud(master.chargeCloud), 
     recordMinE(master.recordMinE), nielPartition(master.nielPartition),
@@ -287,6 +290,7 @@ void G4CMPConfigManager::printConfig(std::ostream& os) const {
      << "\n/g4cmp/enableFanoStatistics " << fanoEnabled << "\t\t\t# G4CMP_FANO_ENABLED"
      << "\n/g4cmp/kaplanKeepPhonons " << kaplanKeepPh << "\t\t\t# G4CMP_KAPLAN_KEEP "
      << "\n/g4cmp/holeEnergyToPhonons " << holeToPhonons << "\t\t\t# G4CMP_HOLE_TO_PHONONS"
+     << "\n/g4cmp/holeSelfTrapping " << holeSelfTrap << "\t\t\t# G4CMP_HOLE_SELF_TRAPPING"
      << "\n/g4cmp/loEnergyToPhonons " << loToPhonons << "\t\t\t# G4CMP_LO_TO_PHONONS"
      << "\n/g4cmp/coulombCutoff " << coulombCutoff/um << " um\t\t\t# G4CMP_COULOMB_CUTOFF (<=0: auto)"
      << "\n/g4cmp/polaronMaxTime " << polaronMaxTime/ns << " ns\t\t\t# G4CMP_POLARON_MAX_TIME"

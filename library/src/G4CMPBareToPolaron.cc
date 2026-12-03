@@ -12,6 +12,7 @@
 // 20261202  I. Hernandez -- 1e-6 relative tolerance on electron threshold.
 // 20261202  I. Hernandez -- Declare all secondaries before adding them
 //		(Geant4 10.7 has a fixed-size secondary buffer).
+// 20261202  I. Hernandez -- Holes self-trap only if /g4cmp/holeSelfTrapping.
 
 #include "G4CMPBareToPolaron.hh"
 #include "G4CMPConfigManager.hh"
@@ -101,7 +102,8 @@ G4bool G4CMPBareToPolaron::ConversionDue(const G4Track& track) {
 
   if (!IsPolarLattice()) return false;
 
-  if (G4CMP::IsHole(track)) return true;		// Self-traps at creation
+  if (G4CMP::IsHole(track))		// Self-traps at creation, unless disabled
+    return G4CMPConfigManager::HoleSelfTrapping();
 
   // End of LO cascade.  Relative tolerance 1e-6 (48 neV): mode-energy coincidences
   // (e.g. 111.3 - 63.3 = 48.0 meV) leave E at the threshold within

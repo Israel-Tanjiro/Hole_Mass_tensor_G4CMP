@@ -55,6 +55,7 @@
 // 20260606  G4CMP-578: Add primaryPhononEnergy parameter for partitioning.
 // 20260903  G4CMP-517: Add new recombinationScale parameter for bulk recomb.
 // 20261202  I. Hernandez -- Add holeEnergyToPhonons switch for hole self-trapping.
+// 20261202  I. Hernandez -- Add holeSelfTrapping switch (bare holes in polar lattices).
 // 20261202  I. Hernandez -- Add loEnergyToPhonons switch for LO emission.
 // 20261202  I. Hernandez -- Add coulombCutoff (trapped-charge field range; <=0 = auto).
 // 20261202  I. Hernandez -- Add polaronMaxTime (bound-pair time limit).
@@ -94,6 +95,7 @@ public:
   static G4bool FanoStatisticsEnabled()  { return Instance()->fanoEnabled; }
   static G4bool KeepKaplanPhonons()      { return Instance()->kaplanKeepPh; }
   static G4bool HoleEnergyToPhonons()    { return Instance()->holeToPhonons; }
+  static G4bool HoleSelfTrapping()       { return Instance()->holeSelfTrap; }
   static G4bool LOEnergyToPhonons()      { return Instance()->loToPhonons; }
   static G4double GetCoulombCutoff()     { return Instance()->coulombCutoff; }
   static G4double GetPolaronMaxTime()    { return Instance()->polaronMaxTime; }
@@ -157,6 +159,7 @@ public:
   static void EnableFanoStatistics(G4bool value) { Instance()->fanoEnabled = value; }
   static void KeepKaplanPhonons(G4bool value) { Instance()->kaplanKeepPh = value; }
   static void HoleEnergyToPhonons(G4bool value) { Instance()->holeToPhonons = value; }
+  static void HoleSelfTrapping(G4bool value) { Instance()->holeSelfTrap = value; }
   static void LOEnergyToPhonons(G4bool value) { Instance()->loToPhonons = value; }
   static void SetCoulombCutoff(G4double value) { Instance()->coulombCutoff = value; }
   static void SetPolaronMaxTime(G4double value) { Instance()->polaronMaxTime = value; }
@@ -252,6 +255,7 @@ private:
   G4bool fanoEnabled;	 // Apply Fano statistics to ionization energy deposits ($G4CMP_FANO_ENABLED)
   G4bool kaplanKeepPh;   // Emit or iterate over all phonons in KaplanQP ($G4CMP_KAPLAN_KEEP)
   G4bool holeToPhonons;  // Self-trapped hole energy -> phonons, else local ($G4CMP_HOLE_TO_PHONONS)
+  G4bool holeSelfTrap;   // Holes self-trap at creation in polar lattices, else bare ($G4CMP_HOLE_SELF_TRAPPING)
   G4bool loToPhonons;    // Emitted LO energy -> acoustic phonons, else local ($G4CMP_LO_TO_PHONONS)
   G4double coulombCutoff; // Trapped-charge field range; <=0: 3 r_c(T), >= 10 um ($G4CMP_COULOMB_CUTOFF, um)
   G4double polaronMaxTime; // e-polaron age limit -> bound pair ($G4CMP_POLARON_MAX_TIME, ns)

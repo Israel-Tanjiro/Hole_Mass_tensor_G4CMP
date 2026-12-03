@@ -34,6 +34,9 @@
 // 20240703 I. Ataee -- Cleaning up the code and using MapPtoV_el instea of redoing
 //		what it does in the EvaluateRhsGivenB method.
 // 20260520 Add a check for G4CMP particle.
+// 20261202  I. Hernandez -- Holes with an anisotropic mass tensor: dp/dt =
+//		m_h M^-1 qE (p = kinetic momentum, P_Q = M p/m_h), v from
+//		MapPtoV_hole.  Isotropic holes keep the base-class path.
 
 #include "G4CMPEqEMField.hh"
 #include "G4CMPConfigManager.hh"
@@ -111,9 +114,12 @@ void G4CMPEqEMField::EvaluateRhsGivenB(const G4double y[],
     return;
 }
 
-  // No lattice behaviour, just use base class
+  // Holes: mass tensor if anisotropic, else no lattice behaviour (base class)
   else if (fCharge == 1) {
-    G4EqMagElectricField::EvaluateRhsGivenB(y, field, dydx);
+    if (theLattice && theLattice->HasHoleMassTensor())
+      EvaluateHoleRhs(y, field, dydx);
+    else
+      G4EqMagElectricField::EvaluateRhsGivenB(y, field, dydx);
     return;
   }
 
@@ -224,4 +230,49 @@ void G4CMPEqEMField::EvaluateRhsGivenB(const G4double y[],
   dydx[5] = force.z();
   dydx[6] = 0.;			// not used
   dydx[7] = vinv;		// Lab Time of flight (ns/mm)
+}
+
+
+// Hole with diagonal mass tensor M (lattice frame), kinetic momentum p:
+// dP_Q/dt = qE with P_Q = M p/m_h gives dp/dt = m_h M^-1 qE, and
+// dE/dt = qE.v for E = sqrt(p.(M/m_h).p + m_h^2) - m_h, v = MapPtoV_hole(p)
+
+void G4CMPEqEMField::EvaluateHoleRhs(const G4double y[],
+				     const G4double field[],
+				     G4double dydx[]) const {
+  mom.set(y[3],y[4],y[5]);			// Momentum (global)
+  Efield.set(field[3],field[4],field[5]);	// Electric field (global)
+
+  momdir = mom.unit();
+
+  fGlobalToLocal.ApplyAxisTransform(mom);
+  vel = theLattice->MapPtoV_hole(mom);		// Local frame
+  G4double vinv = 1./vel.mag();
+
+  force = Efield;
+  fGlobalToLocal.ApplyAxisTransform(force);
+  theLattice->RotateToLattice(force);
+  force *= theLattice->GetHoleMInvTensor();	// Diagonal in lattice frame
+  force *= theLattice->GetHoleMass();
+  theLattice->RotateToSolid(force);
+  fLocalToGlobal.ApplyAxisTransform(force);
+
+#ifdef G4CMP_DEBUG
+  if (verboseLevel>2) {
+    G4cout << "G4CMPEqEMField hole: v " << vel/(km/s) << " km/s"
+	   << " m_h M^-1 E (glb) " << force/(volt/cm) << " V/cm" << G4endl;
+  }
+#endif
+
+  // dp/ds = (dp/dt)*(dt/ds) = q m_h M^-1 E / v  (c_light: Geant4 units)
+  force *= fCharge*vinv*c_light;
+
+  dydx[0] = momdir.x();		// v is parallel to kinetic momentum
+  dydx[1] = momdir.y();
+  dydx[2] = momdir.z();
+  dydx[3] = force.x();
+  dydx[4] = force.y();
+  dydx[5] = force.z();
+  dydx[6] = 0.;			// not used
+  dydx[7] = vinv;		// Lab time of flight (ns/mm)
 }
