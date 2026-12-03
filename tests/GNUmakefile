@@ -11,13 +11,15 @@
 #		testLOPhononRate, testBareToPolaron, testLOPhononEmission
 # 20261202  I. Hernandez -- Add testPolaronLuke, testTrappedChargeRegistry,
 #		testCoulombField, testPolaronRecombination
+# 20261202  I. Hernandez -- Add verifyPolaron (thesis verification data)
 
 TESTS := electron_Epv latticeVecs luke_dist testBlockData testCrystalGroup \
 	g4cmpEFieldTest testChargeCloud testPartition testNRyield \
 	testHVtransform testFanoFactor testTemperature testSolidUtils \
 	testHoleMassTensor testPolaronPlumbing testLOPhononRate \
 	testBareToPolaron testLOPhononEmission testPolaronLuke \
-	testTrappedChargeRegistry testCoulombField testPolaronRecombination
+	testTrappedChargeRegistry testCoulombField testPolaronRecombination \
+	verifyPolaron
 
 .PHONY : $(TESTS)
 
@@ -46,6 +48,7 @@ help :			# First target, in case user just types "make"
 	@echo "testTrappedChargeRegistry : Trapped-charge registry, unit and full run"
 	@echo "testCoulombField : Trapped-charge Coulomb field on e-polarons"
 	@echo "testPolaronRecombination : e-polaron capture by trapped holes, bound pairs"
+	@echo "verifyPolaron    : Data for the thesis verification figures (not a test)"
 	@echo
 	@echo Please specify which one to build as your make target, or \"all\"
 
