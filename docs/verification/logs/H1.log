@@ -1,0 +1,28 @@
+
+**************************************************************
+ Geant4 version Name: geant4-11-03-patch-02 [MT]   (25-April-2025)
+                       Copyright : Geant4 Collaboration
+                      References : NIM A 506 (2003), 250-303
+                                 : IEEE-TNS 53 (2006), 270-278
+                                 : NIM A 835 (2016), 186-225
+                             WWW : http://geant4.org/
+**************************************************************
+
+
+-------- WWWW ------- G4Exception-START -------- WWWW -------
+*** G4Exception : Lattice012
+      issued by : G4LatticeLogical
+Lattice Al2O3 has no valley definitions.
+ Assuming direct gap semiconductor with Gamma valley.
+*** This is just a warning message. ***
+-------- WWWW -------- G4Exception-END --------- WWWW -------
+
+
+-------- WWWW ------- G4Exception-START -------- WWWW -------
+*** G4Exception : em0003
+      issued by : G4EmParameters::Initialise()
+G4LEDATA data directory was not found.
+*** This is just a warning message. ***
+-------- WWWW -------- G4Exception-END --------- WWWW -------
+
+verifyPolaron H1: done (/home/claude/G4CMP/docs/verification/data/H1.csv ...)

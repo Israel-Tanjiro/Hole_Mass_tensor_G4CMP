@@ -5,6 +5,7 @@ bars, reference as a line; a residual/ratio panel under each comparison.
 Colours: Okabe-Ito (colour-blind safe).  Plain matplotlib, no other
 dependencies; run with python3 from anywhere.
 """
+import os
 from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
@@ -14,6 +15,11 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
 FIGS = HERE / "figures"
+# Second Geant4 version: VERIFY_SUFFIX=_g4-10.7.4 reads <ID>_g4-10.7.4.csv
+# (the Python reference is shared) and writes figures/g4-10.7.4/
+SUFFIX = os.environ.get("VERIFY_SUFFIX", "")
+if SUFFIX:
+    FIGS = FIGS / SUFFIX.lstrip("_")
 
 # Okabe-Ito
 BLACK, ORANGE, SKY, GREEN, YELLOW, BLUE, VERMIL, PURPLE = (
@@ -37,6 +43,8 @@ plt.rcParams.update({
 def read(name):
     """CSV with '#' provenance lines and one column-header line.
     Returns (structured array, dict of header lines)."""
+    if SUFFIX and not name.startswith("P_python"):
+        name = name.replace(".csv", SUFFIX + ".csv")
     path = DATA / name
     meta, nskip = {}, 0
     with open(path) as f:
